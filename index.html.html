@@ -1,0 +1,2574 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ATE IC Test Board — Cloud Dashboard (MQTT 2-Way & 2D Pinout)</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://unpkg.com/mqtt@5.10.1/dist/mqtt.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <meta name="theme-color" content="#020617" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body {
+      margin: 0; padding: 0;
+      background-color: #020617;
+      color: #f1f5f9;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      -webkit-font-smoothing: antialiased;
+      overflow-x: hidden;
+    }
+    .hidden { display: none !important; }
+    .flex { display: flex; }
+    .inline-flex { display: inline-flex; }
+    .grid { display: grid; }
+    .block { display: block; }
+    .flex-col { flex-direction: column; }
+    .flex-wrap { flex-wrap: wrap; }
+    .items-center { align-items: center; }
+    .items-end { align-items: flex-end; }
+    .justify-center { justify-content: center; }
+    .justify-between { justify-content: space-between; }
+    .justify-end { justify-content: flex-end; }
+    .justify-around { justify-content: space-around; }
+    .shrink-0 { flex-shrink: 0; }
+    .relative { position: relative; }
+    .absolute { position: absolute; }
+    .fixed { position: fixed; }
+    .inset-0 { top: 0; right: 0; bottom: 0; left: 0; }
+    .top-4 { top: 1rem; }
+    .right-4 { right: 1rem; }
+    .z-40 { z-index: 40; }
+    .z-50 { z-index: 50; }
+    .pointer-events-none { pointer-events: none; }
+    .select-none { user-select: none; -webkit-user-select: none; }
+    .cursor-pointer { cursor: pointer; }
+    .whitespace-nowrap { white-space: nowrap; }
+    .overflow-hidden { overflow: hidden; }
+    .overflow-x-auto { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+    .w-full { width: 100%; }
+    .w-10 { width: 2.5rem; } .h-10 { height: 2.5rem; }
+    .w-11 { width: 2.75rem; } .h-11 { height: 2.75rem; }
+    .w-12 { width: 3rem; }
+    .w-36 { width: 9rem; }
+    .w-56 { width: 14rem; }
+    .w-2\.5 { width: 0.625rem; } .h-2\.5 { height: 0.625rem; }
+    .w-3\.5 { width: 0.875rem; } .h-3\.5 { height: 0.875rem; }
+    .h-44 { height: 11rem; }
+    .h-48 { height: 12rem; }
+    .h-56 { height: 14rem; }
+    .h-60 { height: 15rem; }
+    .h-auto { height: auto; }
+    .min-h-screen { min-height: 100vh; min-height: 100dvh; }
+    .min-h-\[280px\] { min-height: 240px; }
+    .max-w-sm { max-width: 24rem; }
+    .max-w-md { max-width: 28rem; }
+    .max-w-6xl { max-width: 72rem; }
+    .mx-auto { margin-left: auto; margin-right: auto; }
+    .p-1 { padding: 0.25rem; }
+    .p-4 { padding: 1rem; }
+    .p-6 { padding: 1.5rem; }
+    .px-1\.5 { padding-left: 0.375rem; padding-right: 0.375rem; }
+    .px-2 { padding-left: 0.5rem; padding-right: 0.5rem; }
+    .px-2\.5 { padding-left: 0.625rem; padding-right: 0.625rem; }
+    .px-3 { padding-left: 0.75rem; padding-right: 0.75rem; }
+    .px-3\.5 { padding-left: 0.875rem; padding-right: 0.875rem; }
+    .px-4 { padding-left: 1rem; padding-right: 1rem; }
+    .py-0\.5 { padding-top: 0.125rem; padding-bottom: 0.125rem; }
+    .py-1 { padding-top: 0.25rem; padding-bottom: 0.25rem; }
+    .py-1\.5 { padding-top: 0.375rem; padding-bottom: 0.375rem; }
+    .py-2 { padding-top: 0.5rem; padding-bottom: 0.5rem; }
+    .py-2\.5 { padding-top: 0.625rem; padding-bottom: 0.625rem; }
+    .py-3 { padding-top: 0.75rem; padding-bottom: 0.75rem; }
+    .py-4 { padding-top: 1rem; padding-bottom: 1rem; }
+    .py-5 { padding-top: 1.25rem; padding-bottom: 1.25rem; }
+    .py-10 { padding-top: 2.5rem; padding-bottom: 2.5rem; }
+    .pt-2\.5 { padding-top: 0.625rem; }
+    .pt-3 { padding-top: 0.75rem; }
+    .mt-0\.5 { margin-top: 0.125rem; }
+    .mt-1 { margin-top: 0.25rem; }
+    .mt-1\.5 { margin-top: 0.375rem; }
+    .mt-2 { margin-top: 0.5rem; }
+    .mt-3 { margin-top: 0.75rem; }
+    .mt-5 { margin-top: 1.25rem; }
+    .mb-1 { margin-bottom: 0.25rem; }
+    .mb-2 { margin-bottom: 0.5rem; }
+    .mb-6 { margin-bottom: 1.5rem; }
+    .mr-1 { margin-right: 0.25rem; }
+    .ml-2 { margin-left: 0.5rem; }
+    .gap-1 { gap: 0.25rem; }
+    .gap-1\.5 { gap: 0.375rem; }
+    .gap-2 { gap: 0.5rem; }
+    .gap-2\.5 { gap: 0.625rem; }
+    .gap-3 { gap: 0.75rem; }
+    .gap-4 { gap: 1rem; }
+    .space-y-4 > * + * { margin-top: 1rem; }
+    .space-y-5 > * + * { margin-top: 1.25rem; }
+    .grid-cols-1 { grid-template-columns: repeat(1, minmax(0, 1fr)); }
+    .grid-cols-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .grid-cols-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .rounded { border-radius: 0.25rem; }
+    .rounded-md { border-radius: 0.375rem; }
+    .rounded-lg { border-radius: 0.5rem; }
+    .rounded-xl { border-radius: 0.75rem; }
+    .rounded-2xl { border-radius: 1rem; }
+    .rounded-full { border-radius: 9999px; }
+    .border { border-width: 1px; border-style: solid; border-color: #1e293b; }
+    .border-t { border-top: 1px solid #1e293b; }
+    .border-b { border-bottom: 1px solid #1e293b; }
+    .border-slate-700 { border-color: #334155; }
+    .border-slate-800, .border-slate-800\/90 { border-color: #1e293b; }
+    .border-emerald-500\/30 { border-color: rgba(16,185,129,0.35); }
+    .border-emerald-500\/40 { border-color: rgba(16,185,129,0.45); }
+    .border-rose-500\/30, .border-rose-500\/35, .border-rose-500\/40 { border-color: rgba(244,63,94,0.4); }
+    .border-sky-500\/30, .border-sky-500\/40 { border-color: rgba(14,165,233,0.4); }
+    .border-amber-500\/30 { border-color: rgba(245,158,11,0.35); }
+    .border-cyan-500\/30 { border-color: rgba(6,182,212,0.35); }
+    .border-violet-500\/30 { border-color: rgba(139,92,246,0.35); }
+    .border-indigo-500\/30 { border-color: rgba(99,102,241,0.35); }
+    .bg-slate-950, .bg-slate-950\/60, .bg-slate-950\/70, .bg-slate-950\/80 { background-color: #020617; }
+    .bg-slate-900, .bg-slate-900\/90 { background-color: #0f172a; }
+    .bg-slate-800 { background-color: #1e293b; }
+    .bg-black\/70 { background-color: rgba(0,0,0,0.72); }
+    .bg-emerald-600 { background-color: #059669; }
+    .bg-emerald-500 { background-color: #10b981; }
+    .bg-emerald-500\/15, .bg-emerald-600\/15 { background-color: rgba(16,185,129,0.16); }
+    .bg-emerald-500\/20 { background-color: rgba(16,185,129,0.22); }
+    .bg-rose-600 { background-color: #e11d48; }
+    .bg-rose-500 { background-color: #f43f5e; }
+    .bg-rose-500\/10, .bg-rose-500\/15, .bg-rose-600\/15 { background-color: rgba(244,63,94,0.16); }
+    .bg-rose-500\/20, .bg-rose-600\/20 { background-color: rgba(244,63,94,0.22); }
+    .bg-sky-600 { background-color: #0284c7; }
+    .bg-sky-400 { background-color: #38bdf8; }
+    .bg-sky-500\/10, .bg-sky-500\/15, .bg-sky-600\/15 { background-color: rgba(14,165,233,0.16); }
+    .bg-sky-500\/20 { background-color: rgba(14,165,233,0.22); }
+    .bg-amber-500\/15 { background-color: rgba(245,158,11,0.16); }
+    .bg-cyan-500\/15 { background-color: rgba(6,182,212,0.16); }
+    .bg-violet-500\/15 { background-color: rgba(139,92,246,0.16); }
+    .bg-indigo-500\/15 { background-color: rgba(99,102,241,0.16); }
+    .bg-slate-500 { background-color: #64748b; }
+    .text-white { color: #ffffff; }
+    .text-slate-100 { color: #f1f5f9; }
+    .text-slate-200 { color: #e2e8f0; }
+    .text-slate-300 { color: #cbd5e1; }
+    .text-slate-400 { color: #94a3b8; }
+    .text-slate-500 { color: #64748b; }
+    .text-emerald-300 { color: #6ee7b7; }
+    .text-emerald-400 { color: #34d399; }
+    .text-rose-300 { color: #fda4af; }
+    .text-rose-400 { color: #fb7185; }
+    .text-sky-300 { color: #7dd3fc; }
+    .text-sky-400 { color: #38bdf8; }
+    .text-amber-300 { color: #fcd34d; }
+    .text-cyan-300 { color: #67e8f9; }
+    .text-violet-300 { color: #c4b5fd; }
+    .text-indigo-300 { color: #a5b4fc; }
+    .text-\[10px\] { font-size: 10px; line-height: 1.3; }
+    .text-\[11px\] { font-size: 11px; line-height: 1.35; }
+    .text-xs { font-size: 0.75rem; line-height: 1rem; }
+    .text-sm { font-size: 0.875rem; line-height: 1.25rem; }
+    .text-base { font-size: 1rem; line-height: 1.5rem; }
+    .text-lg { font-size: 1.125rem; line-height: 1.75rem; }
+    .text-xl { font-size: 1.25rem; line-height: 1.75rem; }
+    .text-2xl { font-size: 1.5rem; line-height: 2rem; }
+    .font-medium { font-weight: 500; }
+    .font-semibold { font-weight: 600; }
+    .font-bold { font-weight: 700; }
+    .font-mono { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; }
+    .uppercase { text-transform: uppercase; }
+    .tracking-wider { letter-spacing: 0.05em; }
+    .text-left { text-align: left; }
+    .text-center { text-align: center; }
+    .shadow-2xl { box-shadow: 0 25px 50px -12px rgba(0,0,0,0.6); }
+    .shadow-xl { box-shadow: 0 20px 25px -5px rgba(0,0,0,0.45); }
+    .shadow-lg { box-shadow: 0 10px 15px -3px rgba(0,0,0,0.35); }
+    .transition { transition: all 0.15s ease; }
+    button, a, input, select { font-family: inherit; }
+    button { border: 1px solid transparent; cursor: pointer; }
+    a { text-decoration: none; }
+    table { width: 100%; border-collapse: collapse; }
+    .divide-y > tr + tr { border-top: 1px solid rgba(30,41,59,0.85); }
+
+    /* Responsive Breakpoints (Desktop & Tablet) */
+    @media (min-width: 640px) {
+      .sm\:p-5 { padding: 1.25rem; }
+      .sm\:p-8 { padding: 2rem; }
+      .sm\:px-6 { padding-left: 1.5rem; padding-right: 1.5rem; }
+      .sm\:py-7 { padding-top: 1.75rem; padding-bottom: 1.75rem; }
+      .sm\:gap-4 { gap: 1rem; }
+      .sm\:text-sm { font-size: 0.875rem; }
+      .sm\:text-base { font-size: 1rem; }
+      .sm\:text-lg { font-size: 1.125rem; }
+      .sm\:text-xl { font-size: 1.25rem; }
+      .sm\:text-3xl { font-size: 1.875rem; }
+      .sm\:text-right { text-align: right; }
+      .sm\:w-64 { width: 16rem; }
+    }
+    @media (min-width: 768px) {
+      .md\:grid-cols-12 { grid-template-columns: repeat(12, minmax(0, 1fr)); }
+      .md\:col-span-5 { grid-column: span 5 / span 5; }
+      .md\:col-span-4 { grid-column: span 4 / span 4; }
+      .md\:col-span-3 { grid-column: span 3 / span 3; }
+    }
+    @media (min-width: 1024px) {
+      .lg\:grid-cols-4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+      .lg\:grid-cols-12 { grid-template-columns: repeat(12, minmax(0, 1fr)); }
+      .lg\:col-span-4 { grid-column: span 4 / span 4; }
+      .lg\:col-span-6 { grid-column: span 6 / span 6; }
+      .lg\:col-span-8 { grid-column: span 8 / span 8; }
+      .lg\:col-span-12 { grid-column: span 12 / span 12; }
+    }
+
+    /* Mobile-specific touch & readability polish (iOS / Android) */
+    @media (max-width: 639px) {
+      input[type="text"], input[type="number"], input[type="password"], select {
+        font-size: 16px !important; /* Prevent iOS Safari auto-zoom on focus */
+      }
+      #inpSearch { width: 100%; }
+      .quick-test-btn {
+        padding: 0.5rem 0.75rem;
+        min-height: 36px;
+      }
+      #historyBody td, thead th {
+        padding: 0.65rem 0.6rem;
+      }
+      #visSvgContainer svg {
+        max-width: 100%;
+      }
+    }
+
+    @keyframes pulseFail {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.45; }
+    }
+    .pin-fail-pulse { animation: pulseFail 1.3s ease-in-out infinite; }
+  </style>
+</head>
+<body class="bg-slate-950 text-slate-100 min-h-screen antialiased">
+  <!-- Banner shown ONLY when opened in iOS QuickLook / Preview where JavaScript is blocked -->
+  <div id="jsBlockedBanner" style="background:#78350f;color:#fef3c7;border-bottom:1px solid #f59e0b;padding:12px 16px;font-size:13px;line-height:1.45;text-align:center;">
+    <strong>Lưu ý trên điện thoại (iPhone/Android):</strong> Bạn đang mở file bằng trình <em>Xem trước (QuickLook)</em> nên JavaScript &amp; MQTT bị chặn. Hãy mở file này bằng <strong>Safari / Chrome</strong> (hoặc chạy qua link Web/GitHub Pages) để sử dụng đầy đủ giao diện, kết nối MQTT và biểu đồ!
+  </div>
+  <!-- Toast Container -->
+  <div id="toastContainer" class="fixed top-4 right-4 z-50 flex flex-col gap-2 max-w-sm"></div>
+
+  <!-- Clear History Confirmation Modal -->
+  <div id="clearModal" class="fixed inset-0 z-40 hidden items-center justify-center bg-black/70 p-4">
+    <div class="bg-slate-900 border border-slate-700 rounded-2xl max-w-md w-full p-6 shadow-2xl">
+      <h3 class="text-lg font-semibold text-white">Xóa toàn bộ lịch sử đo?</h3>
+      <p class="mt-2 text-sm text-slate-300">
+        Lệnh <code class="px-1.5 py-0.5 bg-slate-800 rounded text-amber-300">CLEAR</code> sẽ được gửi qua MQTT xuống ESP32 để xóa file <code class="px-1.5 py-0.5 bg-slate-800 rounded text-slate-200">/history.tsv</code> và làm trống bảng hiện tại.
+      </p>
+      <div class="mt-5 flex justify-end gap-3">
+        <button id="btnCancelClear" type="button" class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-sm font-medium text-slate-200 transition">Hủy</button>
+        <button id="btnConfirmClear" type="button" class="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-500 text-sm font-semibold text-white transition">Xác nhận xóa</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Login / Connection Screen -->
+  <div id="loginView" class="min-h-screen flex items-center justify-center p-4">
+    <div class="w-full max-w-md bg-slate-900/90 border border-slate-800 rounded-2xl p-6 sm:p-8 shadow-2xl">
+      <div class="flex items-center gap-3 mb-6">
+        <div class="w-11 h-11 rounded-xl bg-emerald-500/15 border border-emerald-500/30 flex items-center justify-center text-emerald-400 font-bold text-lg">
+          IC
+        </div>
+        <div>
+          <h1 class="text-xl font-bold text-white leading-tight">ATE IC Test Board</h1>
+          <p class="text-xs text-slate-400">Giám sát, Pinout 2D &amp; Điều khiển 2 chiều qua EMQX Cloud</p>
+        </div>
+      </div>
+
+      <form id="connectForm" class="space-y-4">
+        <div>
+          <label for="inpHost" class="block text-xs font-medium text-slate-300 mb-1">Broker Address</label>
+          <input id="inpHost" type="text" required value="tb227b73.ala.asia-southeast1.emqxsl.com"
+            class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-sm text-slate-100 focus:outline-none focus:border-emerald-500" />
+        </div>
+
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label for="inpPort" class="block text-xs font-medium text-slate-300 mb-1">WSS Port</label>
+            <input id="inpPort" type="number" required value="8084"
+              class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-sm text-slate-100 focus:outline-none focus:border-emerald-500" />
+          </div>
+          <div>
+            <label for="inpUser" class="block text-xs font-medium text-slate-300 mb-1">Username</label>
+            <input id="inpUser" type="text" required value="admin"
+              class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-sm text-slate-100 focus:outline-none focus:border-emerald-500" />
+          </div>
+        </div>
+
+        <div>
+          <label for="inpPass" class="block text-xs font-medium text-slate-300 mb-1">Password</label>
+          <input id="inpPass" type="password" required placeholder="Nhập mật khẩu EMQX vừa tạo"
+            class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-sm text-slate-100 focus:outline-none focus:border-emerald-500" />
+        </div>
+
+        <label class="flex items-center gap-2 text-xs text-slate-400 cursor-pointer select-none">
+          <input id="chkRemember" type="checkbox" checked class="rounded border-slate-700 bg-slate-950 text-emerald-500 focus:ring-0" />
+          Lưu thông tin kết nối trên trình duyệt này
+        </label>
+
+        <div id="loginError" class="hidden text-xs text-rose-300 bg-rose-500/10 border border-rose-500/30 rounded-xl px-3 py-2"></div>
+
+        <button id="btnConnect" type="submit"
+          class="w-full py-2.5 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-semibold text-sm transition shadow-lg shadow-emerald-950/50">
+          Kết nối EMQX Cloud
+        </button>
+
+        <button id="btnDemoMode" type="button"
+          class="w-full py-2.5 px-4 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 font-medium text-sm transition">
+          Xem thử giao diện (Demo)
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Main Dashboard Screen -->
+  <div id="dashboardView" class="hidden max-w-6xl mx-auto px-4 py-5 sm:py-7 space-y-5">
+    <!-- Top Header -->
+    <header class="flex flex-wrap items-center justify-between gap-3 bg-slate-900 border border-slate-800 rounded-2xl px-4 sm:px-6 py-4">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-emerald-500/15 border border-emerald-500/30 flex items-center justify-center text-emerald-400 font-bold">
+          IC
+        </div>
+        <div>
+          <div class="flex items-center gap-2 flex-wrap">
+            <h1 class="text-base sm:text-lg font-bold text-white">ATE IC Test Board</h1>
+            <span id="badgeMode" class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">LIVE MQTT</span>
+          </div>
+          <p id="subBrokerInfo" class="text-xs text-slate-400">tb227b73.ala.asia-southeast1.emqxsl.com</p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2.5 flex-wrap">
+        <div id="boardStatusPill" class="flex items-center gap-2 px-3 py-1.5 rounded-xl bg-slate-800 border border-slate-700 text-xs">
+          <span id="boardDot" class="w-2.5 h-2.5 rounded-full bg-slate-500"></span>
+          <span id="boardStatusText" class="text-slate-300 font-medium">ESP32: Chờ tín hiệu...</span>
+        </div>
+        <button id="btnDisconnect" type="button"
+          class="px-3.5 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-medium text-slate-200 transition">
+          Đăng xuất
+        </button>
+      </div>
+    </header>
+
+    <!-- Board Network Info + KPI Cards -->
+    <section class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+      <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4">
+        <p class="text-xs text-slate-400 font-medium">Tổng số lượt đo</p>
+        <p id="kpiTotal" class="mt-1.5 text-2xl sm:text-3xl font-bold text-white">0</p>
+      </div>
+      <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4">
+        <p class="text-xs text-emerald-400 font-medium">PASS (Đạt)</p>
+        <p id="kpiPass" class="mt-1.5 text-2xl sm:text-3xl font-bold text-emerald-400">0</p>
+      </div>
+      <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4">
+        <p class="text-xs text-rose-400 font-medium">FAIL (Lỗi)</p>
+        <p id="kpiFail" class="mt-1.5 text-2xl sm:text-3xl font-bold text-rose-400">0</p>
+      </div>
+      <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4">
+        <p class="text-xs text-sky-400 font-medium">Tỉ lệ đạt (Yield)</p>
+        <p id="kpiRate" class="mt-1.5 text-2xl sm:text-3xl font-bold text-sky-400">0%</p>
+      </div>
+    </section>
+
+    <!-- Latest Test Spotlight -->
+    <section id="latestBanner" class="bg-slate-900 border border-slate-800 rounded-2xl p-4 sm:p-5 flex flex-wrap items-center justify-between gap-4">
+      <div>
+        <p class="text-xs uppercase tracking-wider text-slate-400 font-semibold">Kết quả đo gần nhất</p>
+        <div class="mt-1 flex items-center gap-3 flex-wrap">
+          <span id="latestIc" class="text-lg sm:text-xl font-bold text-white">—</span>
+          <span id="latestBadge" class="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-slate-800 text-slate-300">Chưa có dữ liệu</span>
+        </div>
+        <p id="latestDetail" class="mt-1 text-sm text-slate-300">Cắm IC vào đế ZIF rồi nhấn START trên HMI hoặc bấm đo từ xa bên dưới.</p>
+      </div>
+      <div class="text-left sm:text-right">
+        <p class="text-xs text-slate-400">Thời gian (UTC+7)</p>
+        <p id="latestTime" class="text-sm font-mono text-slate-200 mt-0.5">—</p>
+        <p id="boardNetInfo" class="text-xs text-slate-400 mt-1">Wi-Fi: — | IP: —</p>
+      </div>
+    </section>
+
+    <!-- 2D Component Pinout & Parametric Chart Visualizer -->
+    <section id="visualizerSection" class="bg-slate-900 border border-slate-800 rounded-2xl p-4 sm:p-5 space-y-4">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <div class="flex items-center gap-2 flex-wrap">
+            <h2 class="text-sm sm:text-base font-bold text-white">Mô phỏng 2D Chân Linh Kiện &amp; Đặc Tuyến Đo</h2>
+            <span id="visPkgBadge" class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-indigo-500/15 text-indigo-300 border border-indigo-500/30">DIP / TO / DO-41</span>
+            <span id="visStatusBadge" class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-slate-800 text-slate-300">—</span>
+          </div>
+          <p class="text-xs text-slate-400 mt-0.5">Bấm vào bất kỳ dòng nào trong bảng lịch sử bên dưới để xem sơ đồ chân 2D và biểu đồ đo chi tiết của linh kiện đó.</p>
+        </div>
+        <div class="flex items-center gap-2 flex-wrap">
+          <span class="inline-flex items-center gap-1.5 text-[11px] text-slate-300 bg-slate-950 border border-slate-800 px-2.5 py-1 rounded-lg">
+            <span class="w-2.5 h-2.5 rounded-full bg-emerald-500"></span>Chân tốt
+            <span class="w-2.5 h-2.5 rounded-full bg-rose-500 ml-2"></span>Chân hư/lỗi
+            <span class="w-2.5 h-2.5 rounded-full bg-sky-400 ml-2"></span>Nguồn
+          </span>
+          <a id="visDatasheetBtn" href="#" target="_blank" rel="noopener noreferrer"
+            class="hidden inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-rose-600/15 hover:bg-rose-600/30 border border-rose-500/40 text-xs font-semibold text-rose-300 transition">
+            <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="9" y1="15" x2="15" y2="15"/><line x1="9" y1="11" x2="15" y2="11"/></svg>
+            Datasheet PDF
+          </a>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+        <!-- Left: 2D Package SVG -->
+        <div class="lg:col-span-6 bg-slate-950/80 border border-slate-800/90 rounded-xl p-4 flex flex-col justify-between">
+          <div class="flex items-center justify-between mb-2 gap-2 flex-wrap">
+            <span id="visIcName" class="text-sm font-bold text-white">Chưa chọn linh kiện</span>
+            <span id="visPinSummary" class="text-xs font-mono text-amber-300">—</span>
+          </div>
+          <div id="visSvgContainer" class="w-full min-h-[280px] flex items-center justify-center overflow-x-auto">
+            <p class="text-xs text-slate-500">Chưa có dữ liệu để vẽ sơ đồ 2D.</p>
+          </div>
+        </div>
+
+        <!-- Right: Multi-Chart Switcher + Live Parametric / Logic Timing / I-V Curves -->
+        <div class="lg:col-span-6 bg-slate-950/80 border border-slate-800/90 rounded-xl p-4 flex flex-col justify-between">
+          <div>
+            <div class="flex items-center justify-between gap-2 flex-wrap mb-2">
+              <div>
+                <h3 id="visChartTitle" class="text-xs font-semibold uppercase tracking-wider text-slate-300">Biểu đồ thông số đo</h3>
+                <span id="visChartSubtitle" class="text-[11px] font-mono text-sky-300">—</span>
+              </div>
+              <div id="visChartTabs" class="inline-flex flex-wrap gap-1 rounded-xl bg-slate-900 p-1 border border-slate-800"></div>
+            </div>
+            <div class="relative h-60 w-full mt-1">
+              <canvas id="chartComponentDetail"></canvas>
+            </div>
+          </div>
+
+          <div class="mt-3 pt-3 border-t border-slate-800 grid grid-cols-3 gap-2 text-center">
+            <div class="bg-slate-900/90 border border-slate-800 rounded-lg px-2 py-2">
+              <p id="visMetric1Label" class="text-[10px] uppercase text-slate-400">Thông số 1</p>
+              <p id="visMetric1Val" class="text-xs font-bold font-mono text-white mt-0.5">—</p>
+            </div>
+            <div class="bg-slate-900/90 border border-slate-800 rounded-lg px-2 py-2">
+              <p id="visMetric2Label" class="text-[10px] uppercase text-slate-400">Thông số 2</p>
+              <p id="visMetric2Val" class="text-xs font-bold font-mono text-emerald-300 mt-0.5">—</p>
+            </div>
+            <div class="bg-slate-900/90 border border-slate-800 rounded-lg px-2 py-2">
+              <p id="visMetric3Label" class="text-[10px] uppercase text-slate-400">Thông số 3</p>
+              <p id="visMetric3Val" class="text-xs font-bold font-mono text-amber-300 mt-0.5">—</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2-Way Remote Control Panel -->
+    <section class="bg-slate-900 border border-slate-800 rounded-2xl p-4 sm:p-5 space-y-4">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <div>
+          <div class="flex items-center gap-2">
+            <h2 class="text-sm sm:text-base font-bold text-white">Điều khiển đo từ xa (2-Way IoT)</h2>
+            <span class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-sky-500/15 text-sky-300 border border-sky-500/30">MQTT → ESP32 → STM32</span>
+          </div>
+          <p class="text-xs text-slate-400 mt-0.5">Chọn mã IC hoặc chế độ tự nhận diện rồi bấm đo trực tiếp từ trình duyệt.</p>
+        </div>
+        <span id="remoteStateBadge" class="text-xs font-medium px-2.5 py-1 rounded-lg bg-slate-800 text-slate-300 border border-slate-700">Sẵn sàng nhận lệnh</span>
+      </div>
+
+      <!-- Quick Buttons -->
+      <div class="flex flex-wrap items-center gap-2">
+        <span class="text-xs text-slate-400 font-medium mr-1">Đo nhanh:</span>
+        <button type="button" data-quick="1F" class="quick-test-btn px-3 py-1.5 rounded-xl bg-emerald-600/15 hover:bg-emerald-600/30 border border-emerald-500/30 text-xs font-semibold text-emerald-300 transition">AUTO 74HC</button>
+        <button type="button" data-quick="6F" class="quick-test-btn px-3 py-1.5 rounded-xl bg-sky-600/15 hover:bg-sky-600/30 border border-sky-500/30 text-xs font-semibold text-sky-300 transition">AUTO UC384x</button>
+        <button type="button" data-quick="30" class="quick-test-btn px-3 py-1.5 rounded-xl bg-amber-500/15 hover:bg-amber-500/30 border border-amber-500/30 text-xs font-semibold text-amber-300 transition">AUTO BJT</button>
+        <button type="button" data-quick="32" class="quick-test-btn px-3 py-1.5 rounded-xl bg-cyan-500/15 hover:bg-cyan-500/30 border border-cyan-500/30 text-xs font-semibold text-cyan-300 transition">AUTO MOSFET</button>
+        <button type="button" data-quick="40" class="quick-test-btn px-3 py-1.5 rounded-xl bg-violet-500/15 hover:bg-violet-500/30 border border-violet-500/30 text-xs font-semibold text-violet-300 transition">AUTO ZENER</button>
+        <button type="button" data-quick="20" class="quick-test-btn px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-medium text-slate-200 transition">NE555</button>
+        <button type="button" data-quick="60" class="quick-test-btn px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-medium text-slate-200 transition">TL082</button>
+        <button type="button" data-quick="61" class="quick-test-btn px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-medium text-slate-200 transition">TL084</button>
+        <button type="button" data-quick="50" class="quick-test-btn px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-medium text-slate-200 transition">PC817</button>
+      </div>
+
+      <!-- Full IC Selector + Start Button -->
+      <div class="grid grid-cols-1 md:grid-cols-12 gap-3 items-end">
+        <div class="md:col-span-5">
+          <label for="selRemoteIc" class="block text-xs font-medium text-slate-300 mb-1">Chọn linh kiện / IC cụ thể</label>
+          <select id="selRemoteIc"
+            class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-sm text-slate-100 focus:outline-none focus:border-emerald-500">
+            <optgroup label="Tự động nhận diện (AUTO)">
+              <option value="1F" selected>AUTO 74HC (0x1F)</option>
+              <option value="6F">AUTO UC384x (0x6F)</option>
+              <option value="30">AUTO BJT — ZIF 5–6–7 (0x30)</option>
+              <option value="32">AUTO MOSFET (N/P không bẻ chân) — ZIF 2–3–4 (0x32)</option>
+              <option value="33">MOSFET Load Test (Vth &amp; ID) — ZIF 12–14 (0x33)</option>
+              <option value="40">AUTO ZENER 1.8V–12.2V (0x40)</option>
+            </optgroup>
+            <optgroup label="IC Logic 74HCxx">
+              <option value="10">74HC00 — Quad NAND (0x10)</option>
+              <option value="11">74HC02 — Quad NOR (0x11)</option>
+              <option value="12">74HC04 — Hex Inverter (0x12)</option>
+              <option value="13">74HC08 — Quad AND (0x13)</option>
+              <option value="14">74HC32 — Quad OR (0x14)</option>
+              <option value="15">74HC86 — Quad XOR (0x15)</option>
+              <option value="16">74HC139 — Dual Decoder (0x16)</option>
+            </optgroup>
+            <optgroup label="PWM, Op-Amp, Timer &amp; Opto">
+              <option value="62">UC3843 (0x62)</option>
+              <option value="63">UC3845 (0x63)</option>
+              <option value="64">UC2843 (0x64)</option>
+              <option value="65">UC2845 (0x65)</option>
+              <option value="60">TL082 — Dual Op-Amp (0x60)</option>
+              <option value="61">TL084 — Quad Op-Amp (0x61)</option>
+              <option value="20">NE555 — Timer (0x20)</option>
+              <option value="50">PC817 — Optocoupler (0x50)</option>
+            </optgroup>
+          </select>
+        </div>
+
+        <div class="md:col-span-4">
+          <p class="text-xs font-medium text-slate-400 mb-1">Vị trí cắm trên đế ZIF 28-pin</p>
+          <div id="remoteZifHint" class="px-3.5 py-2.5 rounded-xl bg-slate-950/80 border border-slate-800 text-xs font-mono text-amber-300">
+            ZIF TOP-ALIGNED (1-7/8 &amp; 21/22-28)
+          </div>
+        </div>
+
+        <div class="md:col-span-3">
+          <button id="btnRemoteStart" type="button"
+            class="w-full py-2.5 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-500 disabled:opacity-50 disabled:cursor-not-allowed text-white font-semibold text-sm transition shadow-lg shadow-emerald-950/40">
+            ▶ Bắt đầu đo từ xa
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- QC Analytics Charts -->
+    <section class="bg-slate-900 border border-slate-800 rounded-2xl p-4 sm:p-5 space-y-4">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <div class="flex items-center gap-2">
+            <h2 class="text-sm sm:text-base font-bold text-white">Phân tích &amp; Thống kê QC Realtime</h2>
+            <span class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">Live Analytics</span>
+          </div>
+          <p class="text-xs text-slate-400 mt-0.5">Tự động cập nhật tỉ lệ đạt (Yield), phân bố lỗi theo mã IC và xu hướng chất lượng theo từng lượt đo.</p>
+        </div>
+        <div class="flex items-center gap-2">
+          <label for="inpBatchId" class="text-xs text-slate-400 whitespace-nowrap">Mã lô (Batch):</label>
+          <input id="inpBatchId" type="text" value="LOT-20261210"
+            class="w-36 px-2.5 py-1.5 rounded-xl bg-slate-950 border border-slate-700 text-xs font-mono text-amber-300 focus:outline-none focus:border-emerald-500" />
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+        <!-- Doughnut Yield Chart -->
+        <div class="lg:col-span-4 bg-slate-950/70 border border-slate-800/90 rounded-xl p-4 flex flex-col justify-between">
+          <div class="flex items-center justify-between mb-2">
+            <h3 class="text-xs font-semibold uppercase tracking-wider text-slate-300">Tỉ lệ Đạt / Lỗi (Yield)</h3>
+            <span id="qcYieldStatus" class="text-[11px] font-semibold px-2 py-0.5 rounded-md bg-slate-800 text-slate-300">—</span>
+          </div>
+          <div class="relative h-48 flex items-center justify-center">
+            <canvas id="chartYieldDonut"></canvas>
+            <div class="pointer-events-none absolute inset-0 flex flex-col items-center justify-center">
+              <span id="donutCenterPct" class="text-2xl font-bold text-white">0%</span>
+              <span class="text-[11px] text-slate-400">Yield</span>
+            </div>
+          </div>
+          <div class="mt-3 pt-2.5 border-t border-slate-800 flex items-center justify-around text-xs">
+            <div class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-emerald-500"></span><span class="text-slate-300">PASS: <strong id="donutPassVal" class="text-emerald-400">0</strong></span></div>
+            <div class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-rose-500"></span><span class="text-slate-300">FAIL: <strong id="donutFailVal" class="text-rose-400">0</strong></span></div>
+          </div>
+        </div>
+
+        <!-- Stacked Bar Chart by IC -->
+        <div class="lg:col-span-8 bg-slate-950/70 border border-slate-800/90 rounded-xl p-4 flex flex-col">
+          <div class="flex items-center justify-between mb-2">
+            <h3 class="text-xs font-semibold uppercase tracking-wider text-slate-300">Phân bố PASS / FAIL theo linh kiện</h3>
+            <span id="qcTopIcCount" class="text-[11px] text-slate-400">0 mã linh kiện</span>
+          </div>
+          <div class="relative h-56 w-full">
+            <canvas id="chartByIc"></canvas>
+          </div>
+        </div>
+
+        <!-- Cumulative Yield Trend Line -->
+        <div class="lg:col-span-12 bg-slate-950/70 border border-slate-800/90 rounded-xl p-4 flex flex-col">
+          <div class="flex items-center justify-between mb-2 flex-wrap gap-2">
+            <h3 class="text-xs font-semibold uppercase tracking-wider text-slate-300">Xu hướng tỉ lệ đạt tích lũy (Cumulative Yield %)</h3>
+            <span class="text-[11px] text-slate-400">Ngưỡng mục tiêu QA/QC: <strong class="text-amber-300">80%</strong></span>
+          </div>
+          <div class="relative h-44 w-full">
+            <canvas id="chartYieldTrend"></canvas>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Controls & History Table -->
+    <section class="bg-slate-900 border border-slate-800 rounded-2xl overflow-hidden">
+      <div class="p-4 sm:p-5 border-b border-slate-800 flex flex-wrap items-center justify-between gap-3">
+        <div class="flex items-center gap-2 flex-wrap">
+          <input id="inpSearch" type="text" placeholder="Tìm tên IC hoặc chi tiết lỗi..."
+            class="w-56 sm:w-64 px-3.5 py-2 rounded-xl bg-slate-950 border border-slate-700 text-xs sm:text-sm text-slate-100 focus:outline-none focus:border-emerald-500" />
+          <div class="inline-flex rounded-xl bg-slate-950 p-1 border border-slate-800">
+            <button data-filter="ALL" class="filter-btn px-3 py-1 rounded-lg text-xs font-semibold bg-slate-800 text-white">Tất cả</button>
+            <button data-filter="PASS" class="filter-btn px-3 py-1 rounded-lg text-xs font-medium text-slate-400 hover:text-white">PASS</button>
+            <button data-filter="FAIL" class="filter-btn px-3 py-1 rounded-lg text-xs font-medium text-slate-400 hover:text-white">FAIL</button>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-2 flex-wrap">
+          <button id="btnDemoAdd" type="button" class="hidden px-3 py-2 rounded-xl bg-sky-600 hover:bg-sky-500 text-xs font-semibold text-white transition">
+            + Giả lập đo 1 IC
+          </button>
+          <button id="btnExportCsv" type="button" class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-semibold text-slate-200 transition">
+            Xuất CSV
+          </button>
+          <button id="btnClearHistory" type="button" class="px-3.5 py-2 rounded-xl bg-rose-600/20 hover:bg-rose-600/30 border border-rose-500/30 text-xs font-semibold text-rose-300 transition">
+            Xóa lịch sử
+          </button>
+        </div>
+      </div>
+
+      <div class="overflow-x-auto">
+        <table class="w-full text-left border-collapse">
+          <thead>
+            <tr class="bg-slate-950/60 text-[11px] uppercase tracking-wider text-slate-400 border-b border-slate-800">
+              <th class="py-3 px-4 w-12">#</th>
+              <th class="py-3 px-4">Thời gian</th>
+              <th class="py-3 px-4">Linh kiện / IC</th>
+              <th class="py-3 px-4">Kết quả</th>
+              <th class="py-3 px-4">Chi tiết đo</th>
+              <th class="py-3 px-4 text-center">Datasheet</th>
+            </tr>
+          </thead>
+          <tbody id="historyBody" class="divide-y divide-slate-800/80 text-sm">
+            <tr>
+              <td colspan="6" class="py-10 text-center text-slate-400 text-sm">Chưa có bản ghi lịch sử nào.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    (function(){ var b = document.getElementById('jsBlockedBanner'); if (b) b.style.display = 'none'; })();
+    const TOPICS = {
+      status: 'ate/ic_tester/status',
+      log: 'ate/ic_tester/log',
+      history: 'ate/ic_tester/history',
+      cmd: 'ate/ic_tester/cmd'
+    };
+
+    // Official Manufacturer PDF Datasheets
+    const DATASHEET_URLS = {
+      '74HC00': 'https://www.ti.com/lit/ds/symlink/sn74hc00.pdf',
+      '74HC02': 'https://www.ti.com/lit/ds/symlink/sn74hc02.pdf',
+      '74HC04': 'https://www.ti.com/lit/ds/symlink/sn74hc04.pdf',
+      '74HC08': 'https://www.ti.com/lit/ds/symlink/sn74hc08.pdf',
+      '74HC32': 'https://www.ti.com/lit/ds/symlink/sn74hc32.pdf',
+      '74HC86': 'https://www.ti.com/lit/ds/symlink/sn74hc86.pdf',
+      '74HC139': 'https://www.ti.com/cn/lit/ds/symlink/sn74hc139.pdf',
+      'TL082': 'https://www.ti.com/lit/ds/symlink/tl082.pdf',
+      'TL084': 'https://www.ti.com/lit/ds/symlink/tl082.pdf',
+      'UC3842': 'https://www.ti.com/lit/ds/symlink/uc3842.pdf',
+      'UC3843': 'https://www.ti.com/lit/ds/symlink/uc3842.pdf',
+      'UC3844': 'https://www.ti.com/lit/ds/symlink/uc3842.pdf',
+      'UC3845': 'https://www.ti.com/lit/ds/symlink/uc3842.pdf',
+      'UC2842': 'https://www.ti.com/lit/ds/symlink/uc3842.pdf',
+      'UC2843': 'https://www.ti.com/lit/ds/symlink/uc3842.pdf',
+      'UC2844': 'https://www.ti.com/lit/ds/symlink/uc3842.pdf',
+      'UC2845': 'https://www.ti.com/lit/ds/symlink/uc3842.pdf',
+      'NE555': 'https://www.ti.com/lit/ds/symlink/ne555.pdf',
+      'PC817': 'https://global.sharp/products/device/lineup/data/pdf/datasheet/PC817XxNSZ1B_e.pdf',
+      'BJT_NPN': 'https://media.digikey.com/pdf/Data%20Sheets/Toshiba%20PDFs/2SC1815.pdf',
+      'BJT_PNP': 'https://docs.rs-online.com/427a/0900766b8082ee3c.pdf',
+      'NMOS': 'https://www.infineon.com/assets/row/public/documents/24/49/infineon-irfz44n-datasheet-en.pdf',
+      'PMOS': 'https://www.infineon.com/assets/row/public/documents/24/49/infineon-irf9540n-datasheet-en.pdf',
+      'ZENER': 'https://www.vishay.com/docs/85816/1n4728a.pdf'
+    };
+
+    function getDatasheetInfo(icName, detail) {
+      const s = `${icName || ''} ${detail || ''}`.toUpperCase();
+      if (s.includes('74HC00')) return { label: 'SN74HC00', url: DATASHEET_URLS['74HC00'] };
+      if (s.includes('74HC02')) return { label: 'SN74HC02', url: DATASHEET_URLS['74HC02'] };
+      if (s.includes('74HC04')) return { label: 'SN74HC04', url: DATASHEET_URLS['74HC04'] };
+      if (s.includes('74HC08')) return { label: 'SN74HC08', url: DATASHEET_URLS['74HC08'] };
+      if (s.includes('74HC32')) return { label: 'SN74HC32', url: DATASHEET_URLS['74HC32'] };
+      if (s.includes('74HC86')) return { label: 'SN74HC86', url: DATASHEET_URLS['74HC86'] };
+      if (s.includes('74HC139')) return { label: 'SN74HC139', url: DATASHEET_URLS['74HC139'] };
+      if (s.includes('74HC')) return { label: '74HC00', url: DATASHEET_URLS['74HC00'] };
+      if (s.includes('TL084')) return { label: 'TL084', url: DATASHEET_URLS['TL084'] };
+      if (s.includes('TL082') || s.includes('TL08')) return { label: 'TL082', url: DATASHEET_URLS['TL082'] };
+      if (s.includes('UC384') || s.includes('UC284')) return { label: 'UCx84x', url: DATASHEET_URLS['UC3842'] };
+      if (s.includes('555')) return { label: 'NE555', url: DATASHEET_URLS['NE555'] };
+      if (s.includes('PC817')) return { label: 'PC817', url: DATASHEET_URLS['PC817'] };
+      if (s.includes('PNP')) return { label: '2SA1015', url: DATASHEET_URLS['BJT_PNP'] };
+      if (s.includes('NPN') || s.includes('BJT')) return { label: '2SC1815', url: DATASHEET_URLS['BJT_NPN'] };
+      if (s.includes('P-MOS') || s.includes('PMOS')) return { label: 'IRF9540N', url: DATASHEET_URLS['PMOS'] };
+      if (s.includes('MOS')) return { label: 'IRFZ44N', url: DATASHEET_URLS['NMOS'] };
+      if (s.includes('ZENER')) return { label: '1N47xxA', url: DATASHEET_URLS['ZENER'] };
+      return null;
+    }
+
+    const IC_CATALOG = {
+      '10': { name: '74HC00',      zif: 'ZIF 1-7 & 22-28 (V_DUT 3.30V)',       demoDetail: 'ALL GATES OK' },
+      '11': { name: '74HC02',      zif: 'ZIF 1-7 & 22-28 (V_DUT 3.30V)',       demoDetail: 'ALL GATES OK' },
+      '12': { name: '74HC04',      zif: 'ZIF 1-7 & 22-28 (V_DUT 3.30V)',       demoDetail: 'ALL GATES OK' },
+      '13': { name: '74HC08',      zif: 'ZIF 1-7 & 22-28 (V_DUT 3.30V)',       demoDetail: 'ALL GATES OK' },
+      '14': { name: '74HC32',      zif: 'ZIF 1-7 & 22-28 (V_DUT 3.30V)',       demoDetail: 'ALL GATES OK' },
+      '15': { name: '74HC86',      zif: 'ZIF 1-7 & 22-28 (V_DUT 3.30V)',       demoDetail: 'ALL GATES OK' },
+      '16': { name: '74HC139',     zif: 'ZIF 1-8 & 21-28 (V_DUT 3.30V)',       demoDetail: 'ALL GATES OK' },
+      '1F': { name: 'AUTO 74HC',   zif: 'ZIF TOP-ALIGNED (1-7/8 & 21/22-28)',  demoDetail: 'FOUND 74HC00 | ALL GATES OK' },
+      '20': { name: 'NE555',       zif: 'ZIF 1-4 & 25-28 (V_DUT 4.55V)',               demoDetail: 'VOH=3.33V VOL=0.00V | TRIG/THRES/RST OK | V_DUT = 4.55V' },
+      '30': { name: 'AUTO BJT',    zif: 'ZIF 5-6-7 (AUTO NPN/PNP — Cắm bất kỳ chiều)', demoDetail: 'NPN 5=E 6=C 7=B | AUTO PINOUT OK | ZIF 5-6-7' },
+      '31': { name: 'AUTO BJT',    zif: 'ZIF 5-6-7 (AUTO NPN/PNP — Cắm bất kỳ chiều)', demoDetail: 'PNP 5=E 6=C 7=B | AUTO PINOUT OK | ZIF 5-6-7' },
+      '32': { name: 'AUTO MOSFET', zif: 'ZIF 2-3-4 (Cắm thẳng G:2 D:3 S:4 — Không bẻ chân)', demoDetail: 'P-MOS Vth=2.74V | AUTO ZIF 2-3-4 | G:2 D:3 S:4' },
+      '33': { name: 'MOSFET LOAD', zif: 'ZIF 12-13-14 (Đo tải Shunt 10R: G:12 D:13 S:14)', demoDetail: 'Vth=2.25V ID=192mA | LOAD SHUNT OK | V_DUT = 3.30V' },
+      '40': { name: 'AUTO ZENER',  zif: 'K -> PIN15 | A -> PIN16 (1.8V–12.2V)',        demoDetail: 'Vz=5.19V Iz=7.1mA | AUTO ZENER OK | 1.8V - 12.2V' },
+      '50': { name: 'PC817',       zif: 'ZIF 1-2 (LED) & 27-28 (BJT)',                 demoDetail: 'ton=14us toff=38us | OPTO COUPLING OK | PC817 PASS' },
+      '60': { name: 'TL082',       zif: 'ZIF 1-4 & 25-28 (V_DUT 9.66V)',               demoDetail: '2 OP OK VOL=1.18V | V_DUT = 9.6V | OPAMP PASS' },
+      '61': { name: 'TL084',       zif: 'ZIF 1-7 & 22-28 (V_DUT 9.66V)',               demoDetail: '4 OP OK VOL=1.20V | V_DUT = 9.6V | OPAMP PASS' },
+      '62': { name: 'UC3843',      zif: 'ZIF 1-4 & 25-28 (V_DUT 9.66V)',               demoDetail: 'UVLO=8.26V PWM OK | VREF/ISNS/VFB OK | V_DUT = 9.6V' },
+      '63': { name: 'UC3845',      zif: 'ZIF 1-4 & 25-28 (V_DUT 9.66V)',               demoDetail: 'UVLO=8.35V PWM OK | VREF/ISNS/VFB OK | V_DUT = 9.6V' },
+      '64': { name: 'UC2843',      zif: 'ZIF 1-4 & 25-28 (V_DUT 9.66V)',               demoDetail: 'UVLO=8.28V PWM OK | VREF/ISNS/VFB OK | V_DUT = 9.6V' },
+      '65': { name: 'UC2845',      zif: 'ZIF 1-4 & 25-28 (V_DUT 9.66V)',               demoDetail: 'UVLO=8.36V PWM OK | VREF/ISNS/VFB OK | V_DUT = 9.6V' },
+      '6F': { name: 'AUTO UC384x', zif: 'ZIF 1-4 & 25-28 (V_DUT 9.66V)',               demoDetail: 'UVLO=8.26V (4/4) | VREF/ISNS/VFB OK | V_DUT = 9.6V' }
+    };
+
+    const DEMO_SAMPLES = [
+      { t: '2026-12-10 01:57:35', ic: 'MOSFET LOAD', r: 'PASS', d: 'Vth=2.25V ID=192mA | LOAD SHUNT OK | V_DUT = 3.30V' },
+      { t: '2026-12-10 01:56:54', ic: 'P-MOSFET',    r: 'PASS', d: 'P-MOS Vth=2.74V | AUTO ZIF 2-3-4 | G:2 D:3 S:4' },
+      { t: '2026-12-10 01:56:18', ic: 'N-MOSFET',    r: 'PASS', d: 'N-MOS SWITCH OK | AUTO ZIF 2-3-4 | G:2 D:3 S:4' },
+      { t: '2026-12-10 01:42:48', ic: 'BJT PNP',     r: 'PASS', d: 'PNP 5=E 6=C 7=B | AUTO PINOUT OK | ZIF 5-6-7' },
+      { t: '2026-12-10 01:42:22', ic: 'BJT NPN',     r: 'PASS', d: 'NPN 5=B 6=C 7=E | AUTO PINOUT OK | ZIF 5-6-7' },
+      { t: '2026-12-10 00:23:58', ic: 'AUTO ZENER',  r: 'PASS', d: 'Vz=5.19V Iz=7.1mA | AUTO ZENER OK | 1.8V - 12.2V' },
+      { t: '2026-12-10 00:23:32', ic: 'UC3843/2843', r: 'PASS', d: 'UVLO=8.26V (4/4) | VREF/ISNS/VFB OK | V_DUT = 9.6V' },
+      { t: '2026-12-10 00:18:10', ic: 'TL084',       r: 'FAIL', d: 'FAIL OP1 OP3 | BAD OPAMP | CHECK ZIF PIN' },
+      { t: '2026-12-10 00:15:40', ic: 'NE555',       r: 'PASS', d: 'VOH=3.33V VOL=0.00V | TRIG/THRES/RST OK | V_DUT = 4.55V' },
+      { t: '2026-12-10 00:12:05', ic: '74HC00',      r: 'FAIL', d: 'FAIL G3 | BAD / WRONG IC | CHECK ZIF PIN' },
+      { t: '2026-12-10 00:09:42', ic: 'PC817',       r: 'PASS', d: 'ton=14us toff=38us | OPTO COUPLING OK | PC817 PASS' },
+      { t: '2026-12-10 00:05:11', ic: 'TL082',       r: 'PASS', d: '2 OP OK VOL=1.18V | V_DUT = 9.6V | OPAMP PASS' }
+    ];
+
+    // Standard DIP Pinouts (1-indexed)
+    const DIP_PINOUTS = {
+      '74HC00': { pkg: 'DIP-14', pins: ['1A','1B','1Y','2A','2B','2Y','GND','3Y','3A','3B','4Y','4A','4B','VCC'], power: [7,14], gates: { 1:[1,2,3], 2:[4,5,6], 3:[8,9,10], 4:[11,12,13] } },
+      '74HC08': { pkg: 'DIP-14', pins: ['1A','1B','1Y','2A','2B','2Y','GND','3Y','3A','3B','4Y','4A','4B','VCC'], power: [7,14], gates: { 1:[1,2,3], 2:[4,5,6], 3:[8,9,10], 4:[11,12,13] } },
+      '74HC32': { pkg: 'DIP-14', pins: ['1A','1B','1Y','2A','2B','2Y','GND','3Y','3A','3B','4Y','4A','4B','VCC'], power: [7,14], gates: { 1:[1,2,3], 2:[4,5,6], 3:[8,9,10], 4:[11,12,13] } },
+      '74HC86': { pkg: 'DIP-14', pins: ['1A','1B','1Y','2A','2B','2Y','GND','3Y','3A','3B','4Y','4A','4B','VCC'], power: [7,14], gates: { 1:[1,2,3], 2:[4,5,6], 3:[8,9,10], 4:[11,12,13] } },
+      '74HC02': { pkg: 'DIP-14', pins: ['1Y','1A','1B','2Y','2A','2B','GND','3A','3B','3Y','4A','4B','4Y','VCC'], power: [7,14], gates: { 1:[1,2,3], 2:[4,5,6], 3:[8,9,10], 4:[11,12,13] } },
+      '74HC04': { pkg: 'DIP-14', pins: ['1A','1Y','2A','2Y','3A','3Y','GND','4Y','4A','5Y','5A','6Y','6A','VCC'], power: [7,14], gates: { 1:[1,2], 2:[3,4], 3:[5,6], 4:[8,9], 5:[10,11], 6:[12,13] } },
+      '74HC139': { pkg: 'DIP-16', pins: ['1G','1A','1B','1Y0','1Y1','1Y2','1Y3','GND','2Y3','2Y2','2Y1','2Y0','2B','2A','2G','VCC'], power: [8,16], gates: { 1:[1,2,3,4,5,6,7], 2:[9,10,11,12,13,14,15] } },
+      'TL082':  { pkg: 'DIP-8',  pins: ['OUT1','IN1-','IN1+','VCC-','IN2+','IN2-','OUT2','VCC+'], power: [4,8], gates: { 1:[1,2,3], 2:[5,6,7] } },
+      'TL084':  { pkg: 'DIP-14', pins: ['OUT1','IN1-','IN1+','VCC+','IN2+','IN2-','OUT2','OUT3','IN3-','IN3+','VCC-','IN4+','IN4-','OUT4'], power: [4,11], gates: { 1:[1,2,3], 2:[5,6,7], 3:[8,9,10], 4:[12,13,14] } },
+      'UC384x': { pkg: 'DIP-8',  pins: ['COMP','VFB','ISENSE','RT/CT','GND','OUT','VCC','VREF'], power: [5,7], gates: {} },
+      'NE555':  { pkg: 'DIP-8',  pins: ['GND','TRIG','OUT','RESET','CTRL','THRES','DISCH','VCC'], power: [1,8], gates: {} },
+      'PC817':  { pkg: 'DIP-4',  pins: ['ANODE (+)','CATHODE (-)','EMITTER (E)','COLLECTOR (C)'], power: [], gates: {} }
+    };
+
+    let mqttClient = null;
+    let isDemoMode = false;
+    let historyList = [];
+    let selectedItem = null;
+    let activeFilter = 'ALL';
+    let searchQuery = '';
+    let remotePendingTimer = null;
+    let chartYieldDonut = null;
+    let chartByIc = null;
+    let chartYieldTrend = null;
+    let chartComponentDetail = null;
+
+    const el = (id) => document.getElementById(id);
+
+    function showToast(msg, type = 'info') {
+      const colors = {
+        info: 'bg-slate-800 border-slate-700 text-slate-100',
+        success: 'bg-emerald-950 border-emerald-700 text-emerald-200',
+        error: 'bg-rose-950 border-rose-700 text-rose-200'
+      };
+      const div = document.createElement('div');
+      div.className = `px-4 py-2.5 rounded-xl border text-xs font-medium shadow-xl transition ${colors[type] || colors.info}`;
+      div.textContent = msg;
+      el('toastContainer').appendChild(div);
+      setTimeout(() => div.remove(), 3200);
+    }
+
+    function escapeHtml(str) {
+      return String(str ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function updateZifHint() {
+      const code = el('selRemoteIc').value;
+      const meta = IC_CATALOG[code];
+      el('remoteZifHint').textContent = meta ? meta.zif : 'Kiểm tra chân cắm ZIF';
+    }
+
+    function setRemoteBusy(busy, label) {
+      const btn = el('btnRemoteStart');
+      const badge = el('remoteStateBadge');
+      btn.disabled = busy;
+      btn.textContent = busy ? 'Đang đo trên bo...' : '▶ Bắt đầu đo từ xa';
+      if (busy) {
+        badge.textContent = label || 'Đang chờ kết quả từ STM32...';
+        badge.className = 'text-xs font-semibold px-2.5 py-1 rounded-lg bg-amber-500/15 text-amber-300 border border-amber-500/30';
+      } else {
+        badge.textContent = label || 'Sẵn sàng nhận lệnh';
+        badge.className = 'text-xs font-medium px-2.5 py-1 rounded-lg bg-slate-800 text-slate-300 border border-slate-700';
+      }
+    }
+
+    function clearRemotePending(label) {
+      if (remotePendingTimer) {
+        clearTimeout(remotePendingTimer);
+        remotePendingTimer = null;
+      }
+      setRemoteBusy(false, label || 'Sẵn sàng nhận lệnh');
+    }
+
+    function triggerRemoteTest(hexCode) {
+      const code = String(hexCode || '').toUpperCase();
+      const meta = IC_CATALOG[code];
+      if (!meta) return;
+
+      el('selRemoteIc').value = code;
+      updateZifHint();
+
+      if (isDemoMode) {
+        setRemoteBusy(true, `Demo: Đang đo ${meta.name}...`);
+        if (remotePendingTimer) clearTimeout(remotePendingTimer);
+        remotePendingTimer = setTimeout(() => {
+          const now = new Date();
+          const pad = (n) => String(n).padStart(2, '0');
+          const ts = `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())} ${pad(now.getHours())}:${pad(now.getMinutes())}:${pad(now.getSeconds())}`;
+          const newItem = { t: ts, ic: meta.name, r: 'PASS', d: meta.demoDetail };
+          historyList.unshift(newItem);
+          selectedItem = newItem;
+          renderAll();
+          clearRemotePending(`Vừa đo xong: ${meta.name}`);
+          showToast(`[Demo] Kết quả từ xa: ${meta.name} — PASS`, 'success');
+        }, 600);
+        return;
+      }
+
+      if (!mqttClient || !mqttClient.connected) {
+        showToast('Chưa kết nối EMQX Cloud để gửi lệnh!', 'error');
+        return;
+      }
+
+      const payload = `TEST|${code}`;
+      mqttClient.publish(TOPICS.cmd, payload);
+      setRemoteBusy(true, `Đã gửi ${payload} (${meta.name})...`);
+      showToast(`Đã gửi lệnh đo ${meta.name} (0x${code}) xuống bo mạch`, 'info');
+
+      if (remotePendingTimer) clearTimeout(remotePendingTimer);
+      remotePendingTimer = setTimeout(() => {
+        clearRemotePending('Hết thời gian chờ phản hồi (6s)');
+        showToast('Chưa thấy kết quả trả về — kiểm tra nguồn STM32 / ESP32', 'error');
+      }, 6000);
+    }
+
+    function loadSavedCredentials() {
+      try {
+        const raw = localStorage.getItem('ate_mqtt_cfg');
+        if (!raw) return;
+        const cfg = JSON.parse(raw);
+        if (cfg.host) el('inpHost').value = cfg.host;
+        if (cfg.port) el('inpPort').value = cfg.port;
+        if (cfg.user) el('inpUser').value = cfg.user;
+        if (cfg.pass) el('inpPass').value = cfg.pass;
+      } catch (_) {}
+    }
+
+    function saveCredentials(host, port, user, pass) {
+      try {
+        if (el('chkRemember').checked) {
+          localStorage.setItem('ate_mqtt_cfg', JSON.stringify({ host, port, user, pass }));
+        } else {
+          localStorage.removeItem('ate_mqtt_cfg');
+        }
+      } catch (_) {}
+    }
+
+    function setBoardStatus(online, ssid = '—', ip = '—') {
+      const dot = el('boardDot');
+      const txt = el('boardStatusText');
+      if (online) {
+        dot.className = 'w-2.5 h-2.5 rounded-full bg-emerald-400 shadow-[0_0_8px_rgba(52,211,153,0.8)]';
+        txt.textContent = 'ESP32: Online';
+        txt.className = 'text-emerald-300 font-semibold';
+        el('boardNetInfo').textContent = `Wi-Fi: ${ssid} | IP: ${ip}`;
+      } else {
+        dot.className = 'w-2.5 h-2.5 rounded-full bg-rose-500';
+        txt.textContent = 'ESP32: Offline';
+        txt.className = 'text-rose-300 font-semibold';
+      }
+    }
+
+    // ==================== 2D SVG PACKAGE RENDERERS ====================
+    function renderDipSvg(title, pinoutKey, failPinsSet, isPass) {
+      const cfg = DIP_PINOUTS[pinoutKey];
+      const n = cfg.pins.length;
+      const half = n / 2;
+      const rowH = n <= 4 ? 46 : (n <= 8 ? 38 : 30);
+      const topPad = 30;
+      const bodyH = half * rowH + 22;
+      const svgH = bodyH + 54;
+      const svgW = 420;
+      const bodyX = 148;
+      const bodyW = 124;
+
+      let pinsSvg = '';
+      for (let i = 0; i < half; i++) {
+        const y = topPad + 20 + i * rowH;
+
+        // Left pin: 1 .. half
+        const pL = i + 1;
+        const nameL = cfg.pins[pL - 1];
+        const isPowL = cfg.power.includes(pL);
+        const isFailL = failPinsSet.has(pL);
+        const dotColorL = isFailL ? '#f43f5e' : (isPowL ? '#38bdf8' : '#10b981');
+        const dotClassL = isFailL ? 'pin-fail-pulse' : '';
+        const textColL = isFailL ? '#fda4af' : '#e2e8f0';
+
+        pinsSvg += `
+          <rect x="${bodyX - 24}" y="${y - 4}" width="24" height="8" rx="1.5" fill="#94a3b8" />
+          <circle cx="${bodyX - 34}" cy="${y}" r="5.5" fill="${dotColorL}" class="${dotClassL}" />
+          <text x="${bodyX - 46}" y="${y + 4}" text-anchor="end" fill="${textColL}" font-size="11.5" font-weight="600" font-family="monospace">${escapeHtml(nameL)}</text>
+          <text x="${bodyX + 10}" y="${y + 4}" text-anchor="start" fill="#94a3b8" font-size="10.5" font-family="monospace">${pL}</text>
+        `;
+
+        // Right pin: n .. half+1 (top to bottom)
+        const pR = n - i;
+        const nameR = cfg.pins[pR - 1];
+        const isPowR = cfg.power.includes(pR);
+        const isFailR = failPinsSet.has(pR);
+        const dotColorR = isFailR ? '#f43f5e' : (isPowR ? '#38bdf8' : '#10b981');
+        const dotClassR = isFailR ? 'pin-fail-pulse' : '';
+        const textColR = isFailR ? '#fda4af' : '#e2e8f0';
+
+        pinsSvg += `
+          <rect x="${bodyX + bodyW}" y="${y - 4}" width="24" height="8" rx="1.5" fill="#94a3b8" />
+          <circle cx="${bodyX + bodyW + 34}" cy="${y}" r="5.5" fill="${dotColorR}" class="${dotClassR}" />
+          <text x="${bodyX + bodyW + 46}" y="${y + 4}" text-anchor="start" fill="${textColR}" font-size="11.5" font-weight="600" font-family="monospace">${escapeHtml(nameR)}</text>
+          <text x="${bodyX + bodyW - 10}" y="${y + 4}" text-anchor="end" fill="#94a3b8" font-size="10.5" font-family="monospace">${pR}</text>
+        `;
+      }
+
+      const optoMark = pinoutKey === 'PC817'
+        ? `<text x="${bodyX + bodyW / 2}" y="${topPad + bodyH / 2 + 24}" text-anchor="middle" fill="#38bdf8" font-size="10" font-family="monospace">LED ──▶ BJT</text>`
+        : '';
+
+      const borderStroke = isPass ? '#10b981' : '#f43f5e';
+      return `
+        <svg viewBox="0 0 ${svgW} ${svgH}" class="w-full max-w-[440px] h-auto select-none">
+          <rect x="${bodyX}" y="${topPad}" width="${bodyW}" height="${bodyH}" rx="10" fill="#1e293b" stroke="${borderStroke}" stroke-width="2" />
+          <path d="M ${bodyX + bodyW / 2 - 14} ${topPad} A 14 14 0 0 0 ${bodyX + bodyW / 2 + 14} ${topPad}" fill="#0f172a" stroke="${borderStroke}" stroke-width="1.5" />
+          <circle cx="${bodyX + 16}" cy="${topPad + 14}" r="3.5" fill="#cbd5e1" />
+          <text x="${bodyX + bodyW / 2}" y="${topPad + bodyH / 2 + 4}" text-anchor="middle" fill="#f8fafc" font-size="14" font-weight="700" font-family="monospace">${escapeHtml(title)}</text>
+          <text x="${bodyX + bodyW / 2}" y="${topPad + bodyH - 12}" text-anchor="middle" fill="#64748b" font-size="9.5" font-family="monospace">${cfg.pkg}</text>
+          ${optoMark}
+          ${pinsSvg}
+        </svg>
+      `;
+    }
+
+    function renderTo92Svg(bjtType, pinLabels, isPass) {
+      // pinLabels: [{ zif: 5, num: 1, name: 'E', fail: false }, ...]
+      const stroke = isPass ? '#10b981' : '#f43f5e';
+      const xs = [135, 210, 285];
+      let legs = '';
+      pinLabels.forEach((p, idx) => {
+        const x = xs[idx];
+        const col = p.fail ? '#f43f5e' : '#10b981';
+        const cls = p.fail ? 'pin-fail-pulse' : '';
+        legs += `
+          <rect x="${x - 5}" y="128" width="10" height="58" rx="2" fill="#94a3b8" />
+          <circle cx="${x}" cy="202" r="7" fill="${col}" class="${cls}" />
+          <text x="${x}" y="226" text-anchor="middle" fill="${p.fail ? '#fda4af' : '#f8fafc'}" font-size="14" font-weight="700" font-family="monospace">${escapeHtml(p.name)}</text>
+          <text x="${x}" y="244" text-anchor="middle" fill="#94a3b8" font-size="11" font-family="monospace">Pin ${p.num} (ZIF ${p.zif})</text>
+        `;
+      });
+
+      const subLabel = bjtType === 'PNP' ? 'PNP (2SA1015 / TO-92)' : 'NPN (2SC1815 / TO-92)';
+      return `
+        <svg viewBox="0 0 420 262" class="w-full max-w-[420px] h-auto select-none">
+          <path d="M 118 128 L 118 68 Q 118 22 210 22 Q 302 22 302 68 L 302 128 Z" fill="#1e293b" stroke="${stroke}" stroke-width="2.2" />
+          <line x1="118" y1="116" x2="302" y2="116" stroke="#334155" stroke-width="1.5" />
+          <text x="210" y="68" text-anchor="middle" fill="#f8fafc" font-size="18" font-weight="700" font-family="monospace">BJT ${escapeHtml(bjtType)}</text>
+          <text x="210" y="92" text-anchor="middle" fill="#94a3b8" font-size="11" font-family="monospace">${subLabel}</text>
+          <text x="210" y="109" text-anchor="middle" fill="#fbbf24" font-size="10" font-family="monospace">AUTO PINOUT ZIF 5-6-7</text>
+          ${legs}
+        </svg>
+      `;
+    }
+
+    function renderTo220Svg(mosType, pinLabels, isPass, modeText) {
+      const stroke = isPass ? '#10b981' : '#f43f5e';
+      const xs = [135, 210, 285];
+      let legs = '';
+      pinLabels.forEach((p, idx) => {
+        const x = xs[idx];
+        const col = p.fail ? '#f43f5e' : '#10b981';
+        const cls = p.fail ? 'pin-fail-pulse' : '';
+        legs += `
+          <rect x="${x - 5.5}" y="152" width="11" height="44" rx="2" fill="#cbd5e1" />
+          <circle cx="${x}" cy="212" r="7" fill="${col}" class="${cls}" />
+          <text x="${x}" y="236" text-anchor="middle" fill="${p.fail ? '#fda4af' : '#f8fafc'}" font-size="14" font-weight="700" font-family="monospace">${escapeHtml(p.name)}</text>
+          <text x="${x}" y="253" text-anchor="middle" fill="#94a3b8" font-size="11" font-family="monospace">Pin ${p.num} (ZIF ${p.zif})</text>
+        `;
+      });
+
+      return `
+        <svg viewBox="0 0 420 266" class="w-full max-w-[420px] h-auto select-none">
+          <!-- Metal heatsink tab -->
+          <rect x="115" y="12" width="190" height="52" rx="6" fill="#475569" stroke="#94a3b8" stroke-width="1.5" />
+          <circle cx="210" cy="36" r="13" fill="#0f172a" stroke="#94a3b8" stroke-width="1.5" />
+          <!-- Plastic body -->
+          <rect x="110" y="62" width="200" height="90" rx="6" fill="#1e293b" stroke="${stroke}" stroke-width="2.2" />
+          <text x="210" y="98" text-anchor="middle" fill="#f8fafc" font-size="17" font-weight="700" font-family="monospace">${escapeHtml(mosType)}</text>
+          <text x="210" y="120" text-anchor="middle" fill="#38bdf8" font-size="11" font-family="monospace">${escapeHtml(modeText)}</text>
+          <text x="210" y="140" text-anchor="middle" fill="#94a3b8" font-size="10" font-family="monospace">TO-220AB Package</text>
+          ${legs}
+        </svg>
+      `;
+    }
+
+    function renderZenerSvg(vzText, isPass) {
+      const stroke = isPass ? '#10b981' : '#f43f5e';
+      const dotCol = isPass ? '#10b981' : '#f43f5e';
+      const cls = isPass ? '' : 'pin-fail-pulse';
+      return `
+        <svg viewBox="0 0 420 220" class="w-full max-w-[420px] h-auto select-none">
+          <!-- Leads -->
+          <rect x="46" y="96" width="84" height="8" rx="2" fill="#94a3b8" />
+          <rect x="290" y="96" width="84" height="8" rx="2" fill="#94a3b8" />
+          <!-- Pin Dots -->
+          <circle cx="46" cy="100" r="7.5" fill="${dotCol}" class="${cls}" />
+          <circle cx="374" cy="100" r="7.5" fill="${dotCol}" class="${cls}" />
+          <!-- Glass Body (DO-41) -->
+          <rect x="130" y="64" width="160" height="72" rx="14" fill="#7c2d12" stroke="${stroke}" stroke-width="2.5" />
+          <!-- Cathode Band -->
+          <rect x="148" y="65" width="20" height="70" fill="#0f172a" />
+          <text x="225" y="96" text-anchor="middle" fill="#fef3c7" font-size="16" font-weight="700" font-family="monospace">ZENER</text>
+          <text x="225" y="117" text-anchor="middle" fill="#fbbf24" font-size="12" font-weight="600" font-family="monospace">${escapeHtml(vzText)}</text>
+          <!-- Labels -->
+          <text x="46" y="132" text-anchor="middle" fill="#f8fafc" font-size="13" font-weight="700" font-family="monospace">K (Cathode)</text>
+          <text x="46" y="149" text-anchor="middle" fill="#94a3b8" font-size="11" font-family="monospace">Pin 1 (ZIF 15)</text>
+          <text x="374" y="132" text-anchor="middle" fill="#f8fafc" font-size="13" font-weight="700" font-family="monospace">A (Anode)</text>
+          <text x="374" y="149" text-anchor="middle" fill="#94a3b8" font-size="11" font-family="monospace">Pin 2 (ZIF 16)</text>
+          <text x="210" y="188" text-anchor="middle" fill="#64748b" font-size="11" font-family="monospace">DO-41 Axial Package • Dải đo 1.8V – 12.2V</text>
+        </svg>
+      `;
+    }
+
+    // ==================== DETAIL CHART HELPER (MULTI-CHART TABS) ====================
+    let currentVisCharts = [];
+    let activeVisChartIdx = 0;
+    let lastVisItemRef = null;
+
+    function renderComponentDetailChart(config) {
+      if (typeof Chart === 'undefined') return;
+      if (chartComponentDetail) {
+        chartComponentDetail.destroy();
+        chartComponentDetail = null;
+      }
+      chartComponentDetail = new Chart(el('chartComponentDetail'), config);
+    }
+
+    function selectVisChartTab(idx) {
+      if (!currentVisCharts.length) return;
+      activeVisChartIdx = Math.max(0, Math.min(idx, currentVisCharts.length - 1));
+      const active = currentVisCharts[activeVisChartIdx];
+      el('visChartTitle').textContent = active.title;
+      el('visChartSubtitle').textContent = active.subtitle;
+
+      const tabsEl = el('visChartTabs');
+      tabsEl.innerHTML = currentVisCharts
+        .map((c, i) => {
+          const cls = i === activeVisChartIdx
+            ? 'px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-sky-500/20 text-sky-300 border border-sky-500/40 transition'
+            : 'px-2.5 py-1 rounded-lg text-[11px] font-medium text-slate-400 hover:text-white transition';
+          return `<button type="button" data-chart-idx="${i}" class="vis-chart-tab ${cls}">${escapeHtml(c.label)}</button>`;
+        })
+        .join('');
+
+      tabsEl.querySelectorAll('.vis-chart-tab').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          selectVisChartTab(parseInt(btn.dataset.chartIdx, 10));
+        });
+      });
+
+      renderComponentDetailChart(active.config);
+    }
+
+    function setVisCharts(charts, itemRef) {
+      if (lastVisItemRef !== itemRef) {
+        activeVisChartIdx = 0;
+        lastVisItemRef = itemRef;
+      }
+      currentVisCharts = charts;
+      selectVisChartTab(activeVisChartIdx);
+    }
+
+    function setVisMetrics(m1, m2, m3) {
+      el('visMetric1Label').textContent = m1[0]; el('visMetric1Val').textContent = m1[1];
+      el('visMetric2Label').textContent = m2[0]; el('visMetric2Val').textContent = m2[1];
+      el('visMetric3Label').textContent = m3[0]; el('visMetric3Val').textContent = m3[1];
+    }
+
+    // Truth table evaluator for 74HCxx Logic Analyzer waveforms
+    function evalLogicGate(hcKey, a, b) {
+      if (hcKey === '74HC00') return (a && b) ? 0 : 1; // NAND
+      if (hcKey === '74HC02') return (a || b) ? 0 : 1; // NOR
+      if (hcKey === '74HC04') return a ? 0 : 1;        // NOT
+      if (hcKey === '74HC08') return (a && b) ? 1 : 0; // AND
+      if (hcKey === '74HC32') return (a || b) ? 1 : 0; // OR
+      if (hcKey === '74HC86') return (a ^ b) ? 1 : 0;  // XOR
+      return (a && b) ? 0 : 1;
+    }
+
+    function renderVisualizer(item) {
+      if (!item) {
+        lastVisItemRef = null;
+        currentVisCharts = [];
+        el('visIcName').textContent = 'Chưa chọn linh kiện';
+        el('visPkgBadge').textContent = '—';
+        el('visStatusBadge').textContent = '—';
+        el('visStatusBadge').className = 'text-[11px] font-semibold px-2 py-0.5 rounded-full bg-slate-800 text-slate-300';
+        el('visDatasheetBtn').classList.add('hidden');
+        el('visPinSummary').textContent = '—';
+        el('visChartTabs').innerHTML = '';
+        el('visSvgContainer').innerHTML = '<p class="text-xs text-slate-500">Chưa có dữ liệu đo để hiển thị sơ đồ 2D.</p>';
+        setVisMetrics(['Thông số 1', '—'], ['Thông số 2', '—'], ['Thông số 3', '—']);
+        if (chartComponentDetail) { chartComponentDetail.destroy(); chartComponentDetail = null; }
+        return;
+      }
+
+      const ic = String(item.ic || 'UNKNOWN').trim();
+      const detail = String(item.d || '');
+      const upper = `${ic} ${detail}`.toUpperCase();
+      const isPass = String(item.r).toUpperCase() === 'PASS';
+
+      el('visIcName').textContent = `${ic} (${item.t || '—'})`;
+      el('visStatusBadge').textContent = isPass ? 'PASS — ĐẠT' : 'FAIL — LỖI';
+      el('visStatusBadge').className = isPass
+        ? 'text-[11px] font-semibold px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/40'
+        : 'text-[11px] font-semibold px-2 py-0.5 rounded-full bg-rose-500/20 text-rose-300 border border-rose-500/40';
+
+      const ds = getDatasheetInfo(ic, detail);
+      if (ds) {
+        el('visDatasheetBtn').href = ds.url;
+        el('visDatasheetBtn').classList.remove('hidden');
+      } else {
+        el('visDatasheetBtn').classList.add('hidden');
+      }
+
+      // 1. ZENER DIODE (2 Tabs: Full I-V Curve + Reverse Breakdown Zoom)
+      if (upper.includes('ZENER')) {
+        const mVz = detail.match(/Vz\s*=\s*([\d.]+)\s*V/i);
+        const mIz = detail.match(/Iz\s*=\s*([\d.]+)\s*mA/i);
+        const vz = mVz ? parseFloat(mVz[1]) : (isPass ? 5.1 : 0.2);
+        const iz = mIz ? parseFloat(mIz[1]) : (isPass ? 7.0 : 0);
+        const powerMw = (vz * iz).toFixed(1);
+
+        el('visPkgBadge').textContent = 'DO-41 Zener';
+        el('visPinSummary').textContent = 'K: ZIF 15 | A: ZIF 16';
+        el('visSvgContainer').innerHTML = renderZenerSvg(mVz ? `Vz = ${vz.toFixed(2)}V` : (isPass ? 'OK' : 'FAULT'), isPass);
+        setVisMetrics(['Điện áp Vz', `${vz.toFixed(2)} V`], ['Dòng ngược Iz', `${iz.toFixed(1)} mA`], ['Công suất Pz', `${powerMw} mW`]);
+
+        // Tab 1: Full I-V (-12V to +1.2V)
+        const fullIv = [];
+        for (let v = -12.5; v <= 1.2; v += 0.25) {
+          let iVal = 0;
+          if (v >= 0) {
+            iVal = v > 0.55 ? Math.min(20, 0.3 * Math.exp((v - 0.55) * 9.5)) : 0.05 * v;
+          } else if (isPass && vz > 1.0) {
+            const vr = -v;
+            if (vr >= vz - 0.5) iVal = -Math.min(22, iz * Math.exp((vr - vz) * 2.1));
+            else iVal = -0.08 * (vr / vz);
+          } else if (upper.includes('SHORT')) {
+            iVal = Math.max(-22, v * 12);
+          }
+          fullIv.push({ x: Number(v.toFixed(2)), y: Number(iVal.toFixed(2)) });
+        }
+
+        // Tab 2: Reverse Breakdown Zoom (0..12.5V)
+        const revPts = [];
+        for (let v = 0; v <= 12.5; v += 0.25) {
+          let curr = 0.05;
+          if (isPass && vz > 1.0) {
+            if (v >= vz - 0.5) curr = Math.min(25, iz * Math.exp((v - vz) * 2.2));
+            else curr = 0.08 * (v / vz);
+          } else if (upper.includes('SHORT')) {
+            curr = Math.min(25, v * 12);
+          }
+          revPts.push({ x: Number(v.toFixed(2)), y: Number(curr.toFixed(2)) });
+        }
+
+        setVisCharts([
+          {
+            label: 'Đặc tuyến I–V toàn phần',
+            title: 'Đặc tuyến Dòng – Áp Zener (Thuận & Ngược)',
+            subtitle: `Điểm ổn áp: (-${vz.toFixed(2)}V, -${iz.toFixed(1)}mA)`,
+            config: {
+              type: 'scatter',
+              data: {
+                datasets: [
+                  {
+                    label: 'Đường cong I–V (mA)',
+                    data: fullIv,
+                    showLine: true,
+                    borderColor: isPass ? '#a78bfa' : '#f43f5e',
+                    borderWidth: 2,
+                    pointRadius: 0,
+                    tension: 0.25
+                  },
+                  {
+                    label: `Điểm đo (-${vz.toFixed(2)}V)`,
+                    data: [{ x: -vz, y: -iz }],
+                    backgroundColor: isPass ? '#10b981' : '#f43f5e',
+                    borderColor: '#ffffff',
+                    borderWidth: 2,
+                    pointRadius: 6
+                  }
+                ]
+              },
+              options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: { legend: { labels: { color: '#cbd5e1', font: { size: 10 }, boxWidth: 10 } } },
+                scales: {
+                  x: { type: 'linear', min: -13, max: 2, title: { display: true, text: 'Điện áp V (V)', color: '#94a3b8', font: { size: 10 } }, ticks: { color: '#94a3b8', font: { size: 10 } }, grid: { color: (ctx) => ctx.tick.value === 0 ? 'rgba(226,232,240,0.4)' : 'rgba(148,163,184,0.12)' } },
+                  y: { min: -22, max: 18, title: { display: true, text: 'Dòng I (mA)', color: '#94a3b8', font: { size: 10 } }, ticks: { color: '#94a3b8', font: { size: 10 } }, grid: { color: (ctx) => ctx.tick.value === 0 ? 'rgba(226,232,240,0.4)' : 'rgba(148,163,184,0.12)' } }
+                }
+              }
+            }
+          },
+          {
+            label: 'Zoom vùng ổn áp',
+            title: 'Phóng to vùng đánh thủng ngược (1.8V–12.2V)',
+            subtitle: `Vz=${vz.toFixed(2)}V @ Iz=${iz.toFixed(1)}mA`,
+            config: {
+              type: 'scatter',
+              data: {
+                datasets: [
+                  {
+                    label: 'Dòng ngược Iz (mA)',
+                    data: revPts,
+                    showLine: true,
+                    borderColor: isPass ? '#38bdf8' : '#f43f5e',
+                    backgroundColor: 'rgba(56,189,248,0.12)',
+                    borderWidth: 2,
+                    pointRadius: 0,
+                    fill: true,
+                    tension: 0.25
+                  },
+                  {
+                    label: `Điểm đo (${vz.toFixed(2)}V, ${iz.toFixed(1)}mA)`,
+                    data: [{ x: vz, y: iz }],
+                    backgroundColor: '#10b981',
+                    borderColor: '#ffffff',
+                    borderWidth: 2,
+                    pointRadius: 6
+                  }
+                ]
+              },
+              options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: { legend: { labels: { color: '#cbd5e1', font: { size: 10 }, boxWidth: 10 } } },
+                scales: {
+                  x: { type: 'linear', min: 0, max: 13, title: { display: true, text: 'Điện áp ngược |Vz| (V)', color: '#94a3b8', font: { size: 10 } }, ticks: { color: '#94a3b8', font: { size: 10 } }, grid: { color: 'rgba(148,163,184,0.12)' } },
+                  y: { min: 0, max: Math.max(16, Math.ceil(iz * 1.6)), title: { display: true, text: 'Dòng Iz (mA)', color: '#94a3b8', font: { size: 10 } }, ticks: { color: '#94a3b8', font: { size: 10 } }, grid: { color: 'rgba(148,163,184,0.12)' } }
+                }
+              }
+            }
+          }
+        ], item);
+        return;
+      }
+
+      // 2. NE555 TIMER (2 Tabs: Square Wave OUT + Capacitor VC vs OUT Sync)
+      if (upper.includes('555')) {
+        const mVoh = detail.match(/VOH\s*=\s*([\d.]+)\s*V/i);
+        const mVol = detail.match(/VOL\s*=\s*([\d.]+)\s*V/i);
+        const mFreq = detail.match(/(?:F|FREQ)\s*=\s*([\d.]+)\s*(k?Hz)/i);
+        const mDuty = detail.match(/DUTY\s*=\s*([\d.]+)\s*%/i);
+
+        const voh = mVoh ? parseFloat(mVoh[1]) : (isPass ? 3.33 : 0.2);
+        const vol = mVol ? parseFloat(mVol[1]) : 0.0;
+        const freqText = mFreq ? `${mFreq[1]} ${mFreq[2]}` : (isPass ? '1.00 kHz (Ref)' : '0 Hz');
+        const duty = mDuty ? parseFloat(mDuty[1]) : (isPass ? 50 : 0);
+
+        const failPins = new Set();
+        if (!isPass) {
+          if (upper.includes('TRIG')) failPins.add(2);
+          if (upper.includes('OUT') || upper.includes('VOH') || upper.includes('VOL')) failPins.add(3);
+          if (upper.includes('RST') || upper.includes('RESET')) failPins.add(4);
+          if (upper.includes('THRES')) failPins.add(6);
+          if (upper.includes('DISCH')) failPins.add(7);
+          if (failPins.size === 0) [2,3,4,6,7].forEach((p) => failPins.add(p));
+        }
+
+        el('visPkgBadge').textContent = 'DIP-8 Timer';
+        el('visPinSummary').textContent = 'ZIF 1-4 & 25-28';
+        el('visSvgContainer').innerHTML = renderDipSvg('NE555', 'NE555', failPins, isPass);
+        setVisMetrics(['Tần số f', freqText], ['Duty Cycle', `${duty}%`], ['VOH / VOL', `${voh.toFixed(2)}V / ${vol.toFixed(2)}V`]);
+
+        const waveLabels = [];
+        const waveOut = [];
+        const waveCap = [];
+        const vcc = 4.55;
+        const vLow = vcc / 3;
+        const vHigh = (2 * vcc) / 3;
+        const highSteps = Math.max(1, Math.round((duty / 100) * 10));
+        for (let c = 0; c < 3; c++) {
+          for (let s = 0; s < 10; s++) {
+            waveLabels.push(`${(c * 1.0 + s * 0.1).toFixed(1)}ms`);
+            const isHigh = isPass && s < highSteps;
+            waveOut.push(isHigh ? voh : vol);
+            if (isPass) {
+              if (s < highSteps) {
+                const frac = s / Math.max(1, highSteps - 1);
+                waveCap.push(Number((vLow + (vHigh - vLow) * frac).toFixed(2)));
+              } else {
+                const frac = (s - highSteps) / Math.max(1, (10 - highSteps) - 1);
+                waveCap.push(Number((vHigh - (vHigh - vLow) * frac).toFixed(2)));
+              }
+            } else {
+              waveCap.push(0.1);
+            }
+          }
+        }
+
+        setVisCharts([
+          {
+            label: 'Sóng vuông OUT',
+            title: 'Biểu đồ sóng vuông NE555 (Tần số & Duty)',
+            subtitle: `${freqText} • Duty ${duty}%`,
+            config: {
+              type: 'line',
+              data: {
+                labels: waveLabels,
+                datasets: [{
+                  label: 'Ngõ ra OUT (Pin 3)',
+                  data: waveOut,
+                  stepped: true,
+                  borderColor: isPass ? '#10b981' : '#f43f5e',
+                  backgroundColor: isPass ? 'rgba(16,185,129,0.16)' : 'rgba(244,63,94,0.16)',
+                  borderWidth: 2,
+                  pointRadius: 0,
+                  fill: true
+                }]
+              },
+              options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: { legend: { labels: { color: '#cbd5e1', font: { size: 10 }, boxWidth: 10 } } },
+                scales: {
+                  x: { ticks: { color: '#94a3b8', maxTicksLimit: 7, font: { size: 10 } }, grid: { display: false } },
+                  y: { min: -0.2, max: 5.0, title: { display: true, text: 'V_OUT (V)', color: '#94a3b8', font: { size: 10 } }, ticks: { color: '#94a3b8', font: { size: 10 } }, grid: { color: 'rgba(148,163,184,0.12)' } }
+                }
+              }
+            }
+          },
+          {
+            label: 'Áp tụ VC & OUT',
+            title: 'Đồng bộ áp tụ TRIG/THRES (1/3–2/3 VCC) & OUT',
+            subtitle: `1/3 VCC=${vLow.toFixed(2)}V | 2/3 VCC=${vHigh.toFixed(2)}V`,
+            config: {
+              type: 'line',
+              data: {
+                labels: waveLabels,
+                datasets: [
+                  {
+                    label: 'Ngõ ra OUT (Pin 3)',
+                    data: waveOut,
+                    stepped: true,
+                    borderColor: '#10b981',
+                    borderWidth: 2,
+                    pointRadius: 0,
+                    fill: false
+                  },
+                  {
+                    label: 'Áp tụ VC (Pin 2/6)',
+                    data: waveCap,
+                    borderColor: '#fbbf24',
+                    backgroundColor: 'rgba(251,191,36,0.1)',
+                    borderWidth: 2,
+                    pointRadius: 0,
+                    tension: 0.25,
+                    fill: true
+                  }
+                ]
+              },
+              options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: { legend: { labels: { color: '#cbd5e1', font: { size: 10 }, boxWidth: 10 } } },
+                scales: {
+                  x: { ticks: { color: '#94a3b8', maxTicksLimit: 7, font: { size: 10 } }, grid: { display: false } },
+                  y: { min: -0.2, max: 5.0, title: { display: true, text: 'Điện áp (V)', color: '#94a3b8', font: { size: 10 } }, ticks: { color: '#94a3b8', font: { size: 10 } }, grid: { color: 'rgba(148,163,184,0.12)' } }
+                }
+              }
+            }
+          }
+        ], item);
+        return;
+      }
+
+      // 3. BJT (NPN / PNP) — 3 Tabs: Output IC-VCE Family, Input IB-VBE, PN Junction Status
+      if (upper.includes('BJT') || upper.includes('NPN') || upper.includes('PNP')) {
+        const bjtType = upper.includes('PNP') ? 'PNP' : 'NPN';
+        const mPin = detail.match(/5=([BCE])\s+6=([BCE])\s+7=([BCE])/i);
+        const p5 = mPin ? mPin[1].toUpperCase() : (isPass ? 'E' : '?');
+        const p6 = mPin ? mPin[2].toUpperCase() : (isPass ? 'C' : '?');
+        const p7 = mPin ? mPin[3].toUpperCase() : (isPass ? 'B' : '?');
+
+        const pinLabels = [
+          { num: 1, zif: 5, name: p5, fail: !isPass },
+          { num: 2, zif: 6, name: p6, fail: !isPass },
+          { num: 3, zif: 7, name: p7, fail: !isPass }
+        ];
+
+        el('visPkgBadge').textContent = `TO-92 (${bjtType})`;
+        el('visPinSummary').textContent = `ZIF 5=${p5} | 6=${p6} | 7=${p7}`;
+        el('visSvgContainer').innerHTML = renderTo92Svg(bjtType, pinLabels, isPass);
+        setVisMetrics(['Loại BJT', bjtType], ['Thứ tự chân', `${p5} – ${p6} – ${p7}`], ['Trạng thái', isPass ? '2 PN OK' : 'FAULT']);
+
+        const makeIcCurve = (ibUa, hfe) => {
+          const pts = [];
+          for (let vce = 0; vce <= 6.0; vce += 0.25) {
+            let icMa = 0;
+            if (isPass) {
+              const icSat = (ibUa * hfe) / 1000;
+              icMa = icSat * (1 - Math.exp(-vce / 0.22)) * (1 + vce * 0.025);
+            } else if (upper.includes('SHORT')) {
+              icMa = Math.min(60, vce * 28);
+            }
+            pts.push({ x: Number(vce.toFixed(2)), y: Number(icMa.toFixed(2)) });
+          }
+          return pts;
+        };
+
+        const ibVbePts = [];
+        for (let vbe = 0; vbe <= 1.0; vbe += 0.04) {
+          let ib = 0;
+          if (isPass && vbe > 0.5) ib = Math.min(350, 1.8 * Math.exp((vbe - 0.5) * 14));
+          ibVbePts.push({ x: Number(vbe.toFixed(2)), y: Number(ib.toFixed(1)) });
+        }
+
+        setVisCharts([
+          {
+            label: 'Đặc tuyến IC–VCE',
+            title: `Họ đặc tuyến Dòng–Áp ngõ ra ${bjtType} (IC theo |VCE|)`,
+            subtitle: isPass ? 'Vùng bão hòa & khuếch đại (hFE ≈ 200)' : 'Lỗi tiếp giáp / Không dẫn',
+            config: {
+              type: 'scatter',
+              data: {
+                datasets: [
+                  { label: 'IB = 200 µA', data: makeIcCurve(200, 200), showLine: true, borderColor: isPass ? '#10b981' : '#f43f5e', borderWidth: 2, pointRadius: 0, tension: 0.25 },
+                  { label: 'IB = 100 µA', data: makeIcCurve(100, 200), showLine: true, borderColor: isPass ? '#38bdf8' : '#fb7185', borderWidth: 2, pointRadius: 0, tension: 0.25 },
+                  { label: 'IB = 50 µA',  data: makeIcCurve(50, 200),  showLine: true, borderColor: isPass ? '#fbbf24' : '#fda4af', borderWidth: 2, pointRadius: 0, tension: 0.25 }
+                ]
+              },
+              options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: { legend: { labels: { color: '#cbd5e1', font: { size: 10 }, boxWidth: 10 } } },
+                scales: {
+                  x: { type: 'linear', min: 0, max: 6, title: { display: true, text: '|VCE| (V)', color: '#94a3b8', font: { size: 10 } }, ticks: { color: '#94a3b8', font: { size: 10 } }, grid: { color: 'rgba(148,163,184,0.12)' } },
+                  y: { min: 0, max: 50, title: { display: true, text: '|IC| (mA)', color: '#94a3b8', font: { size: 10 } }, ticks: { color: '#94a3b8', font: { size: 10 } }, grid: { color: 'rgba(148,163,184,0.12)' } }
+                }
+              }
+            }
+          },
+          {
+            label: 'Đặc tuyến IB–VBE',
+            title: `Đặc tuyến Ngõ vào tiếp giáp B–E (${bjtType})`,
+            subtitle: isPass ? 'Ngưỡng dẫn |VBE| ≈ 0.65V – 0.72V' : 'Hở / Chập tiếp giáp B–E',
+            config: {
+              type: 'scatter',
+              data: {
+                datasets: [{
+                  label: 'Dòng cực gốc IB (µA)',
+                  data: ibVbePts,
+                  showLine: true,
+                  borderColor: isPass ? '#a78bfa' : '#f43f5e',
+                  backgroundColor: 'rgba(167,139,250,0.15)',
+                  borderWidth: 2,
+                  pointRadius: 0,
+                  fill: true,
+                  tension: 0.3
+                }]
+              },
+              options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: { legend: { labels: { color: '#cbd5e1', font: { size: 10 }, boxWidth: 10 } } },
+                scales: {
+                  x: { type: 'linear', min: 0, max: 1.0, title: { display: true, text: '|VBE| (V)', color: '#94a3b8', font: { size: 10 } }, ticks: { color: '#94a3b8', font: { size: 10 } }, grid: { color: 'rgba(148,163,184,0.12)' } },
+                  y: { min: 0, max: 350, title: { display: true, text: '|IB| (µA)', color: '#94a3b8', font: { size: 10 } }, ticks: { color: '#94a3b8', font: { size: 10 } }, grid: { color: 'rgba(148,163,184,0.12)' } }
+                }
+              }
+            }
+          }
+        ], item);
+        return;
+      }
+
+      // 4. MOSFET (AUTO ZIF 2-3-4 & LOAD ZIF 12-13-14) — 2 Tabs: ID-VDS Family + ID-VGS Transfer
+      if (upper.includes('MOS')) {
+        const isLoad = upper.includes('LOAD') || upper.includes('12-14') || upper.includes('SHUNT');
+        const isPmos = upper.includes('P-MOS') || upper.includes('PMOS');
+        const mosType = isLoad ? 'MOSFET LOAD' : (isPmos ? 'P-MOSFET' : 'N-MOSFET');
+
+        let pins = isLoad
+          ? [{ num: 1, zif: 12, name: 'G', fail: false }, { num: 2, zif: 13, name: 'D', fail: false }, { num: 3, zif: 14, name: 'S', fail: false }]
+          : [{ num: 1, zif: 2, name: 'G', fail: false }, { num: 2, zif: 3, name: 'D', fail: false }, { num: 3, zif: 4, name: 'S', fail: false }];
+
+        const mG = detail.match(/G:(\d+)/i);
+        const mD = detail.match(/D:(\d+)/i);
+        const mS = detail.match(/S:(\d+)/i);
+        if (mG && mD && mS) {
+          const map = {};
+          map[parseInt(mG[1], 10)] = 'G';
+          map[parseInt(mD[1], 10)] = 'D';
+          map[parseInt(mS[1], 10)] = 'S';
+          const zifs = Object.keys(map).map(Number).sort((a, b) => a - b);
+          if (zifs.length === 3) {
+            pins = zifs.map((z, idx) => ({ num: idx + 1, zif: z, name: map[z], fail: false }));
+          }
+        }
+
+        if (!isPass) {
+          if (upper.includes('SHORTED')) {
+            pins.forEach((p) => { if (p.name === 'D' || p.name === 'S') p.fail = true; });
+          } else {
+            pins.forEach((p) => { p.fail = true; });
+          }
+        }
+
+        const mVth = detail.match(/Vth\s*=\s*([\d.]+)\s*V/i);
+        const mId = detail.match(/ID\s*=\s*([\d.]+)\s*mA/i);
+        const vth = mVth ? parseFloat(mVth[1]) : (isPass ? (isPmos ? 2.74 : 2.15) : 0);
+        const idMa = mId ? parseFloat(mId[1]) : (isPass ? (isLoad ? 192 : 140) : 0);
+
+        el('visPkgBadge').textContent = `TO-220 (${mosType})`;
+        el('visPinSummary').textContent = pins.map((p) => `ZIF ${p.zif}=${p.name}`).join(' | ');
+        el('visSvgContainer').innerHTML = renderTo220Svg(mosType, pins, isPass, isLoad ? 'LOAD SHUNT 10Ω (ZIF 12-14)' : 'AUTO 2-WAY (ZIF 2-3-4)');
+        setVisMetrics(['Ngưỡng |Vth|', vth > 0 ? `${vth.toFixed(2)} V` : '—'], ['Dòng tải ID', idMa > 0 ? `${idMa} mA` : 'Switch OK'], ['Sơ đồ chân', pins.map((p) => p.name).join(' – ')]);
+
+        // Tab 1: ID - VDS Output Curves at 3 VGS levels
+        const makeMosOutCurve = (vgsVal) => {
+          const pts = [];
+          const ov = Math.max(0, vgsVal - vth);
+          const idSat = isPass ? Math.min(350, (idMa / Math.max(0.5, (3.3 - vth) * (3.3 - vth))) * ov * ov * 0.85) : 0;
+          for (let vds = 0; vds <= 6.0; vds += 0.25) {
+            let cur = 0;
+            if (isPass && ov > 0) {
+              cur = vds < ov ? idSat * (2 * (vds / ov) - Math.pow(vds / ov, 2)) : idSat * (1 + 0.02 * (vds - ov));
+            } else if (!isPass && upper.includes('SHORTED')) {
+              cur = Math.min(320, vds * 110);
+            }
+            pts.push({ x: Number(vds.toFixed(2)), y: Number(cur.toFixed(1)) });
+          }
+          return pts;
+        };
+
+        // Tab 2: ID - VGS Transfer Curve
+        const transPts = [];
+        for (let v = 0; v <= 5.0; v += 0.2) {
+          let cur = 0;
+          if (isPass && v > vth) {
+            cur = Math.min(idMa * 1.45, idMa * Math.pow((v - vth) / Math.max(0.55, 3.3 - vth), 1.4));
+          } else if (!isPass && upper.includes('SHORTED')) {
+            cur = 220;
+          }
+          transPts.push({ x: Number(v.toFixed(2)), y: Number(cur.toFixed(1)) });
+        }
+
+        const vgs1 = Number((vth + 0.5).toFixed(1));
+        const vgs2 = Number(Math.max(vth + 1.0, 3.3).toFixed(1));
+        const vgs3 = Number(Math.max(vth + 1.6, 4.5).toFixed(1));
+        const maxIdAxis = Math.max(250, Math.ceil(idMa * 1.55));
+
+        setVisCharts([
+          {
+            label: 'Đặc tuyến ID–VDS',
+            title: `Họ đặc tuyến Dòng–Áp ngõ ra ${mosType} (ID theo |VDS|)`,
+            subtitle: isPass ? `Vùng Ohmic & Bão hòa • ID=${idMa}mA` : 'Chập D-S hoặc không dẫn',
+            config: {
+              type: 'scatter',
+              data: {
+                datasets: [
+                  { label: `|VGS| = ${vgs3}V`, data: makeMosOutCurve(vgs3), showLine: true, borderColor: isPass ? '#10b981' : '#f43f5e', borderWidth: 2, pointRadius: 0, tension: 0.25 },
+                  { label: `|VGS| = ${vgs2}V`, data: makeMosOutCurve(vgs2), showLine: true, borderColor: isPass ? '#06b6d4' : '#fb7185', borderWidth: 2, pointRadius: 0, tension: 0.25 },
+                  { label: `|VGS| = ${vgs1}V`, data: makeMosOutCurve(vgs1), showLine: true, borderColor: isPass ? '#fbbf24' : '#fda4af', borderWidth: 2, pointRadius: 0, tension: 0.25 }
+                ]
+              },
+              options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: { legend: { labels: { color: '#cbd5e1', font: { size: 10 }, boxWidth: 10 } } },
+                scales: {
+                  x: { type: 'linear', min: 0, max: 6, title: { display: true, text: '|VDS| (V)', color: '#94a3b8', font: { size: 10 } }, ticks: { color: '#94a3b8', font: { size: 10 } }, grid: { color: 'rgba(148,163,184,0.12)' } },
+                  y: { min: 0, max: maxIdAxis, title: { display: true, text: '|ID| (mA)', color: '#94a3b8', font: { size: 10 } }, ticks: { color: '#94a3b8', font: { size: 10 } }, grid: { color: 'rgba(148,163,184,0.12)' } }
+                }
+              }
+            }
+          },
+          {
+            label: 'Truyền đạt ID–VGS',
+            title: 'Đặc tuyến truyền đạt mở kênh (ID theo |VGS|)',
+            subtitle: isPass ? `Ngưỡng mở kênh |Vth| = ${vth.toFixed(2)}V` : 'Không mở kênh',
+            config: {
+              type: 'scatter',
+              data: {
+                datasets: [
+                  {
+                    label: 'Dòng ID (mA)',
+                    data: transPts,
+                    showLine: true,
+                    borderColor: isPass ? '#06b6d4' : '#f43f5e',
+                    backgroundColor: 'rgba(6,182,212,0.15)',
+                    borderWidth: 2,
+                    pointRadius: 0,
+                    fill: true,
+                    tension: 0.3
+                  },
+                  {
+                    label: `Ngưỡng Vth (${vth.toFixed(2)}V)`,
+                    data: isPass ? [{ x: vth, y: 12 }] : [],
+                    backgroundColor: '#fbbf24',
+                    borderColor: '#ffffff',
+                    borderWidth: 2,
+                    pointRadius: 6
+                  }
+                ]
+              },
+              options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: { legend: { labels: { color: '#cbd5e1', font: { size: 10 }, boxWidth: 10 } } },
+                scales: {
+                  x: { type: 'linear', min: 0, max: 5, title: { display: true, text: '|VGS| (V)', color: '#94a3b8', font: { size: 10 } }, ticks: { color: '#94a3b8', font: { size: 10 } }, grid: { color: 'rgba(148,163,184,0.12)' } },
+                  y: { min: 0, max: maxIdAxis, title: { display: true, text: '|ID| (mA)', color: '#94a3b8', font: { size: 10 } }, ticks: { color: '#94a3b8', font: { size: 10 } }, grid: { color: 'rgba(148,163,184,0.12)' } }
+                }
+              }
+            }
+          }
+        ], item);
+        return;
+      }
+
+      // 5. PC817 OPTOCOUPLER — 2 Tabs: Input LED vs Output BJT Timing Waveform + Bar Comparison
+      if (upper.includes('PC817')) {
+        const mTon = detail.match(/ton\s*=\s*([\d.]+)\s*us/i);
+        const mToff = detail.match(/toff\s*=\s*([\d.]+)\s*us/i);
+        const ton = mTon ? parseFloat(mTon[1]) : (isPass ? 14 : 0);
+        const toff = mToff ? parseFloat(mToff[1]) : (isPass ? 38 : 0);
+        const failPins = isPass ? new Set() : new Set([1, 2, 3, 4]);
+
+        el('visPkgBadge').textContent = 'DIP-4 Optocoupler';
+        el('visPinSummary').textContent = 'ZIF 1-2 (LED) & 27-28 (BJT)';
+        el('visSvgContainer').innerHTML = renderDipSvg('PC817', 'PC817', failPins, isPass);
+        setVisMetrics(['ton (Bật)', `${ton} µs`], ['toff (Tắt)', `${toff} µs`], ['Cách ly', isPass ? '5 kVrms OK' : 'FAULT']);
+
+        // Optical switching timing waveform (0..180 us)
+        const tAxis = [];
+        const ledWave = [];
+        const bjtWave = [];
+        for (let t = 0; t <= 180; t += 5) {
+          tAxis.push(`${t}µs`);
+          const ledOn = t >= 20 && t <= 100;
+          ledWave.push(ledOn ? 3.2 : 2.3);
+          if (!isPass) {
+            bjtWave.push(1.4);
+          } else if (t < 20) {
+            bjtWave.push(1.4);
+          } else if (t <= 100) {
+            const dt = t - 20;
+            const drop = 1 - Math.exp(-dt / Math.max(4, ton * 0.45));
+            bjtWave.push(Number((1.4 - 0.9 * drop).toFixed(2)));
+          } else {
+            const dt = t - 100;
+            const rise = 1 - Math.exp(-dt / Math.max(6, toff * 0.45));
+            bjtWave.push(Number((0.5 + 0.9 * rise).toFixed(2)));
+          }
+        }
+
+        setVisCharts([
+          {
+            label: 'Xung LED → BJT',
+            title: 'Giản đồ xung đáp ứng Quang (LED Pin 1–2 → Collector Pin 4)',
+            subtitle: `ton = ${ton} µs | toff = ${toff} µs`,
+            config: {
+              type: 'line',
+              data: {
+                labels: tAxis,
+                datasets: [
+                  { label: 'LED IN (Pin 1-2)', data: ledWave, stepped: true, borderColor: '#38bdf8', borderWidth: 2, pointRadius: 0, fill: false },
+                  { label: 'BJT OUT (Pin 4, kéo thấp khi dẫn)', data: bjtWave, borderColor: isPass ? '#10b981' : '#f43f5e', borderWidth: 2, pointRadius: 0, tension: 0.25, fill: false }
+                ]
+              },
+              options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: { legend: { labels: { color: '#cbd5e1', font: { size: 10 }, boxWidth: 10 } } },
+                scales: {
+                  x: { ticks: { color: '#94a3b8', maxTicksLimit: 7, font: { size: 10 } }, grid: { color: 'rgba(148,163,184,0.08)' } },
+                  y: {
+                    min: 0, max: 3.8,
+                    ticks: {
+                      color: '#cbd5e1', font: { size: 10 },
+                      callback: (v) => (v === 3 ? 'LED IN' : (v === 1 ? 'BJT OUT' : ''))
+                    },
+                    grid: { color: 'rgba(148,163,184,0.1)' }
+                  }
+                }
+              }
+            }
+          },
+          {
+            label: 'So sánh ton/toff',
+            title: 'So sánh thời gian chuyển mạch với giới hạn Datasheet',
+            subtitle: 'Sharp PC817 (Max ~18µs–80µs tùy tải)',
+            config: {
+              type: 'bar',
+              data: {
+                labels: ['ton Đo (µs)', 'toff Đo (µs)'],
+                datasets: [{
+                  label: 'Thời gian (µs)',
+                  data: [ton, toff],
+                  backgroundColor: isPass ? ['#10b981', '#38bdf8'] : ['#f43f5e', '#f43f5e'],
+                  borderRadius: 6
+                }]
+              },
+              options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: { legend: { display: false } },
+                scales: {
+                  x: { ticks: { color: '#cbd5e1', font: { size: 11 } }, grid: { display: false } },
+                  y: { beginAtZero: true, ticks: { color: '#94a3b8', font: { size: 10 } }, grid: { color: 'rgba(148,163,184,0.12)' } }
+                }
+              }
+            }
+          }
+        ], item);
+        return;
+      }
+
+      // 6. UC384x / UC284x PWM CONTROLLER — 2 Tabs: VCC Sweep -> UVLO/VREF + PWM & RT/CT Waveform
+      if (upper.includes('UC384') || upper.includes('UC284')) {
+        const mUvlo = detail.match(/UVLO\s*=\s*([\d.]+)\s*V/i);
+        const uvlo = mUvlo ? parseFloat(mUvlo[1]) : (isPass ? 8.26 : 0);
+        const isHalfDuty = upper.includes('3845') || upper.includes('2845') || upper.includes('3844') || upper.includes('2844');
+        const maxDuty = isHalfDuty ? 48 : 85;
+        const failPins = new Set();
+        if (!isPass) {
+          if (upper.includes('VREF')) failPins.add(8);
+          if (upper.includes('UVLO') || upper.includes('VCC')) failPins.add(7);
+          if (upper.includes('OUT') || upper.includes('PWM')) failPins.add(6);
+          if (upper.includes('ISNS') || upper.includes('ISENSE')) failPins.add(3);
+          if (upper.includes('VFB')) failPins.add(2);
+          if (failPins.size === 0) [1,2,3,4,6,8].forEach((p) => failPins.add(p));
+        }
+
+        el('visPkgBadge').textContent = 'DIP-8 PWM';
+        el('visPinSummary').textContent = 'ZIF 1-4 & 25-28 (V_DUT 9.66V)';
+        el('visSvgContainer').innerHTML = renderDipSvg(ic.slice(0, 11), 'UC384x', failPins, isPass);
+        setVisMetrics(['UVLO(on)', `${uvlo.toFixed(2)} V`], ['VREF Pin 8', failPins.has(8) ? 'FAIL' : '5.00 V'], ['PWM Max Duty', `${maxDuty}%`]);
+
+        // Tab 1: DAC VCC Ramp vs VREF turn-on
+        const rampLabels = [];
+        const vccSweep = [];
+        const vrefLine = [];
+        for (let v = 3.0; v <= 9.6; v += 0.3) {
+          rampLabels.push(`${v.toFixed(1)}V`);
+          vccSweep.push(Number(v.toFixed(2)));
+          vrefLine.push((isPass && v >= uvlo) ? 5.0 : 0.05);
+        }
+
+        // Tab 2: Synchronized RT/CT Ramp + PWM OUT Pin 6
+        const pwmLabels = [];
+        const rtctWave = [];
+        const pwmOutWave = [];
+        for (let c = 0; c < 3; c++) {
+          for (let s = 0; s < 10; s++) {
+            pwmLabels.push(`${(c * 20 + s * 2)}µs`);
+            rtctWave.push(isPass ? Number((1.1 + (s / 9) * 1.7).toFixed(2)) : 0.2);
+            const onSteps = isHalfDuty ? 5 : 8;
+            pwmOutWave.push((isPass && s < onSteps) ? 8.2 : 0.2);
+          }
+        }
+
+        setVisCharts([
+          {
+            label: 'Quét UVLO & VREF',
+            title: 'Quét nguồn VCC (DAC) → Điểm bật UVLO & VREF 5.0V',
+            subtitle: `UVLO(on) = ${uvlo.toFixed(2)}V (Chuẩn 7.8–9.0V)`,
+            config: {
+              type: 'line',
+              data: {
+                labels: rampLabels,
+                datasets: [
+                  { label: 'Nguồn VCC quét (Pin 7)', data: vccSweep, borderColor: '#38bdf8', borderWidth: 2, pointRadius: 0, tension: 0.2 },
+                  { label: 'Điện áp chuẩn VREF (Pin 8)', data: vrefLine, stepped: true, borderColor: isPass ? '#10b981' : '#f43f5e', backgroundColor: 'rgba(16,185,129,0.14)', borderWidth: 2.2, pointRadius: 0, fill: true }
+                ]
+              },
+              options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: { legend: { labels: { color: '#cbd5e1', font: { size: 10 }, boxWidth: 10 } } },
+                scales: {
+                  x: { ticks: { color: '#94a3b8', maxTicksLimit: 7, font: { size: 10 } }, grid: { display: false } },
+                  y: { min: 0, max: 11, title: { display: true, text: 'Điện áp (V)', color: '#94a3b8', font: { size: 10 } }, ticks: { color: '#94a3b8', font: { size: 10 } }, grid: { color: 'rgba(148,163,184,0.12)' } }
+                }
+              }
+            }
+          },
+          {
+            label: 'Xung PWM & RT/CT',
+            title: 'Giản đồ xung PWM OUT (Pin 6) & Răng cưa RT/CT (Pin 4)',
+            subtitle: `Duty tối đa ~${maxDuty}%`,
+            config: {
+              type: 'line',
+              data: {
+                labels: pwmLabels,
+                datasets: [
+                  { label: 'PWM OUT (Pin 6)', data: pwmOutWave, stepped: true, borderColor: isPass ? '#10b981' : '#f43f5e', backgroundColor: 'rgba(16,185,129,0.12)', borderWidth: 2, pointRadius: 0, fill: true },
+                  { label: 'Răng cưa RT/CT (Pin 4)', data: rtctWave, borderColor: '#fbbf24', borderWidth: 2, pointRadius: 0, tension: 0.1 }
+                ]
+              },
+              options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: { legend: { labels: { color: '#cbd5e1', font: { size: 10 }, boxWidth: 10 } } },
+                scales: {
+                  x: { ticks: { color: '#94a3b8', maxTicksLimit: 7, font: { size: 10 } }, grid: { display: false } },
+                  y: { min: 0, max: 10, title: { display: true, text: 'Điện áp (V)', color: '#94a3b8', font: { size: 10 } }, ticks: { color: '#94a3b8', font: { size: 10 } }, grid: { color: 'rgba(148,163,184,0.12)' } }
+                }
+              }
+            }
+          }
+        ], item);
+        return;
+      }
+
+      // 7. TL082 / TL084 OP-AMP — 2 Tabs: Input/Output Comparator Waveform + Per-OP Status
+      if (upper.includes('TL08')) {
+        const isQuad = upper.includes('TL084');
+        const key = isQuad ? 'TL084' : 'TL082';
+        const opCount = isQuad ? 4 : 2;
+        const cfg = DIP_PINOUTS[key];
+        const failPins = new Set();
+        const opStatus = [];
+
+        for (let k = 1; k <= opCount; k++) {
+          const opFailed = !isPass && (upper.includes(`OP${k}`) || (!/OP[1-4]/.test(upper)));
+          opStatus.push(opFailed ? 0 : 1);
+          if (opFailed && cfg.gates[k]) cfg.gates[k].forEach((p) => failPins.add(p));
+        }
+
+        const mVol = detail.match(/VOL\s*=\s*([\d.]+)\s*V/i);
+        const volVal = mVol ? parseFloat(mVol[1]) : 1.2;
+        const volStr = mVol ? `${mVol[1]} V` : (isPass ? '1.20 V' : 'FAIL');
+
+        el('visPkgBadge').textContent = `${cfg.pkg} Op-Amp`;
+        el('visPinSummary').textContent = isQuad ? 'ZIF 1-7 & 22-28' : 'ZIF 1-4 & 25-28';
+        el('visSvgContainer').innerHTML = renderDipSvg(key, key, failPins, isPass);
+        setVisMetrics(['Số kênh đạt', `${opStatus.filter((x) => x === 1).length}/${opCount} OP`], ['Mức thấp VOL', volStr], ['Nguồn V_DUT', '9.66 V']);
+
+        // Tab 1: IN+, IN- vs OUT synchronized waveform
+        const tOp = ['Pha 1 (IN+<IN-)', 'Pha 2 (IN+>IN-)', 'Pha 3 (IN+<IN-)', 'Pha 4 (IN+>IN-)', 'Pha 5 (IN+<IN-)'];
+        const inPlus = [1.5, 4.8, 1.5, 4.8, 1.5];
+        const inMinus = [3.3, 3.3, 3.3, 3.3, 3.3];
+        const outMeas = isPass ? [volVal, 8.2, volVal, 8.2, volVal] : [4.6, 4.6, 4.6, 4.6, 4.6];
+
+        setVisCharts([
+          {
+            label: 'Xung IN+/IN- → OUT',
+            title: `Đáp ứng ngõ vào (IN+, IN-) & ngõ ra OUT (${key})`,
+            subtitle: isPass ? `Đảo trạng thái VOH≈8.2V ↔ VOL=${volStr}` : 'Ngõ ra kẹt mức / Không khuếch đại',
+            config: {
+              type: 'line',
+              data: {
+                labels: tOp,
+                datasets: [
+                  { label: 'IN+ (Kích)', data: inPlus, stepped: true, borderColor: '#38bdf8', borderWidth: 2, pointRadius: 2 },
+                  { label: 'IN- (Chuẩn 3.3V)', data: inMinus, borderColor: '#fbbf24', borderDash: [4, 4], borderWidth: 1.5, pointRadius: 0 },
+                  { label: 'OUT (Đo được)', data: outMeas, stepped: true, borderColor: isPass ? '#10b981' : '#f43f5e', backgroundColor: isPass ? 'rgba(16,185,129,0.12)' : 'rgba(244,63,94,0.12)', borderWidth: 2.2, pointRadius: 2, fill: true }
+                ]
+              },
+              options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: { legend: { labels: { color: '#cbd5e1', font: { size: 10 }, boxWidth: 10 } } },
+                scales: {
+                  x: { ticks: { color: '#94a3b8', font: { size: 9.5 } }, grid: { display: false } },
+                  y: { min: 0, max: 10, title: { display: true, text: 'Điện áp (V)', color: '#94a3b8', font: { size: 10 } }, ticks: { color: '#94a3b8', font: { size: 10 } }, grid: { color: 'rgba(148,163,184,0.12)' } }
+                }
+              }
+            }
+          },
+          {
+            label: `Từng kênh (${opCount} OP)`,
+            title: `Trạng thái từng bộ khuếch đại (${key})`,
+            subtitle: `${opStatus.filter((x) => x === 1).length}/${opCount} kênh PASS`,
+            config: {
+              type: 'bar',
+              data: {
+                labels: opStatus.map((_, i) => `OP${i + 1}`),
+                datasets: [{
+                  label: 'Trạng thái kênh',
+                  data: opStatus.map((v) => (v ? 100 : 25)),
+                  backgroundColor: opStatus.map((v) => (v ? '#10b981' : '#f43f5e')),
+                  borderRadius: 6
+                }]
+              },
+              options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: { legend: { display: false } },
+                scales: {
+                  x: { ticks: { color: '#cbd5e1', font: { size: 11 } }, grid: { display: false } },
+                  y: { min: 0, max: 110, ticks: { color: '#94a3b8', callback: (v) => (v === 100 ? 'OK' : (v === 25 ? 'ERR' : '')), font: { size: 10 } }, grid: { color: 'rgba(148,163,184,0.12)' } }
+                }
+              }
+            }
+          }
+        ], item);
+        return;
+      }
+
+      // 8. 74HCxx LOGIC IC — 2 Tabs: Stacked Logic Analyzer Timing Diagram (Truth Table A,B -> Y) + Gate Status
+      let hcKey = '74HC00';
+      if (upper.includes('74HC02')) hcKey = '74HC02';
+      else if (upper.includes('74HC04')) hcKey = '74HC04';
+      else if (upper.includes('74HC08')) hcKey = '74HC08';
+      else if (upper.includes('74HC32')) hcKey = '74HC32';
+      else if (upper.includes('74HC86')) hcKey = '74HC86';
+      else if (upper.includes('74HC139')) hcKey = '74HC139';
+
+      const cfg = DIP_PINOUTS[hcKey];
+      const gateIds = Object.keys(cfg.gates).map(Number);
+      const failPins = new Set();
+      const gateStatus = [];
+      const hasSpecificGate = /G[1-6]|GATE\s*[1-6]/.test(upper);
+
+      gateIds.forEach((g) => {
+        const gFail = !isPass && (new RegExp(`(?:G|GATE\\s*)${g}\\b`).test(upper) || !hasSpecificGate);
+        gateStatus.push(gFail ? 0 : 1);
+        if (gFail) cfg.gates[g].forEach((p) => failPins.add(p));
+      });
+
+      el('visPkgBadge').textContent = `${cfg.pkg} Logic`;
+      el('visPinSummary').textContent = hcKey === '74HC139' ? 'ZIF 1-8 & 21-28' : 'ZIF 1-7 & 22-28';
+      el('visSvgContainer').innerHTML = renderDipSvg(hcKey, hcKey, failPins, isPass);
+      setVisMetrics(['Cổng đạt', `${gateStatus.filter((x) => x === 1).length}/${gateIds.length} Gate`], ['Mức Logic', '3.30 V CMOS'], ['Chân lỗi', failPins.size > 0 ? [...failPins].sort((a,b)=>a-b).join(',') : 'Không']);
+
+      // Build Stacked Logic Analyzer Timing Diagram for Truth Table
+      const isInv = hcKey === '74HC04';
+      const vectors = isInv
+        ? [[0,0], [1,0], [0,0], [1,0], [0,0], [1,0]]
+        : [[0,0], [0,1], [1,0], [1,1], [0,0], [0,1], [1,0], [1,1]];
+      const logicLabels = vectors.map(([a, b], i) => isInv ? `t${i} (A=${a})` : `t${i} (${a}${b})`);
+
+      const dsTiming = [];
+      if (isInv) {
+        const chA = vectors.map(([a]) => 2.4 + a * 0.9);
+        const chYExp = vectors.map(([a]) => 0.4 + evalLogicGate(hcKey, a, 0) * 0.9);
+        const chYMeas = isPass ? chYExp : vectors.map(() => 0.4); // stuck low on fail
+        dsTiming.push({ label: 'IN A (Ngõ vào)', data: chA, stepped: true, borderColor: '#38bdf8', borderWidth: 2, pointRadius: 0 });
+        if (!isPass) dsTiming.push({ label: 'OUT Y Chuẩn', data: chYExp, stepped: true, borderColor: '#94a3b8', borderDash: [4, 4], borderWidth: 1.5, pointRadius: 0 });
+        dsTiming.push({ label: isPass ? 'OUT Y (Đo đúng)' : 'OUT Y (Bị lỗi)', data: chYMeas, stepped: true, borderColor: isPass ? '#10b981' : '#f43f5e', borderWidth: 2.2, pointRadius: 0 });
+      } else {
+        const chA = vectors.map(([a]) => 4.3 + a * 0.85);
+        const chB = vectors.map(([, b]) => 2.4 + b * 0.85);
+        const chYExp = vectors.map(([a, b]) => 0.5 + evalLogicGate(hcKey, a, b) * 0.85);
+        // On FAIL, show wrong output (stuck LOW at 0.5) vs expected dashed line
+        const chYMeas = isPass ? chYExp : vectors.map(([a, b], idx) => (idx % 4 === 2 || idx % 4 === 3) ? 0.5 : chYExp[idx]);
+        dsTiming.push({ label: 'IN A', data: chA, stepped: true, borderColor: '#38bdf8', borderWidth: 2, pointRadius: 0 });
+        dsTiming.push({ label: 'IN B', data: chB, stepped: true, borderColor: '#fbbf24', borderWidth: 2, pointRadius: 0 });
+        if (!isPass) dsTiming.push({ label: 'OUT Y (Chuẩn bảng chân trị)', data: chYExp, stepped: true, borderColor: '#94a3b8', borderDash: [4, 4], borderWidth: 1.5, pointRadius: 0 });
+        dsTiming.push({ label: isPass ? 'OUT Y (Đo thực tế)' : 'OUT Y (Sai mức logic)', data: chYMeas, stepped: true, borderColor: isPass ? '#10b981' : '#f43f5e', borderWidth: 2.3, pointRadius: 0 });
+      }
+
+      setVisCharts([
+        {
+          label: 'Xung Logic (A,B→Y)',
+          title: `Giản đồ xung Bảng chân trị ${hcKey} (Ngõ vào & Ngõ ra đồng thời)`,
+          subtitle: isPass ? 'Khớp 100% bảng chân trị' : 'Phát hiện sai mức logic ở OUT Y',
+          config: {
+            type: 'line',
+            data: { labels: logicLabels, datasets: dsTiming },
+            options: {
+              responsive: true,
+              maintainAspectRatio: false,
+              plugins: { legend: { labels: { color: '#cbd5e1', font: { size: 10 }, boxWidth: 10 } } },
+              scales: {
+                x: { ticks: { color: '#94a3b8', font: { size: 9.5 } }, grid: { color: 'rgba(148,163,184,0.1)' } },
+                y: {
+                  min: 0,
+                  max: isInv ? 3.9 : 5.7,
+                  ticks: {
+                    stepSize: 1,
+                    color: '#cbd5e1',
+                    font: { size: 10, weight: '600' },
+                    callback: (v) => {
+                      if (isInv) {
+                        if (v === 3) return 'IN A';
+                        if (v === 1) return 'OUT Y';
+                        return '';
+                      }
+                      if (v === 5) return 'IN A';
+                      if (v === 3) return 'IN B';
+                      if (v === 1) return 'OUT Y';
+                      return '';
+                    }
+                  },
+                  grid: { color: 'rgba(148,163,184,0.08)' }
+                }
+              }
+            }
+          }
+        },
+        {
+          label: 'Từng cổng (Gate)',
+          title: `Tổng hợp trạng thái từng cổng (${hcKey})`,
+          subtitle: `${gateStatus.filter((x) => x === 1).length}/${gateIds.length} cổng PASS`,
+          config: {
+            type: 'bar',
+            data: {
+              labels: gateIds.map((g) => `Gate ${g}`),
+              datasets: [{
+                label: 'Trạng thái cổng',
+                data: gateStatus.map((v) => (v ? 100 : 25)),
+                backgroundColor: gateStatus.map((v) => (v ? '#10b981' : '#f43f5e')),
+                borderRadius: 6
+              }]
+            },
+            options: {
+              responsive: true,
+              maintainAspectRatio: false,
+              plugins: { legend: { display: false } },
+              scales: {
+                x: { ticks: { color: '#cbd5e1', font: { size: 10 } }, grid: { display: false } },
+                y: { min: 0, max: 110, ticks: { color: '#94a3b8', callback: (v) => (v === 100 ? 'OK' : (v === 25 ? 'FAIL' : '')), font: { size: 10 } }, grid: { color: 'rgba(148,163,184,0.12)' } }
+              }
+            }
+          }
+        }
+      ], item);
+    }
+
+    // ==================== QC ANALYTICS CHARTS ====================
+    function renderCharts() {
+      const total = historyList.length;
+      const pass = historyList.filter((x) => String(x.r).toUpperCase() === 'PASS').length;
+      const fail = total - pass;
+      const rate = total > 0 ? Math.round((pass / total) * 100) : 0;
+
+      el('donutCenterPct').textContent = `${rate}%`;
+      el('donutPassVal').textContent = String(pass);
+      el('donutFailVal').textContent = String(fail);
+
+      const statusBadge = el('qcYieldStatus');
+      if (total === 0) {
+        statusBadge.textContent = 'Chưa có mẫu';
+        statusBadge.className = 'text-[11px] font-semibold px-2 py-0.5 rounded-md bg-slate-800 text-slate-300';
+      } else if (rate >= 80) {
+        statusBadge.textContent = 'Đạt chuẩn QC (≥80%)';
+        statusBadge.className = 'text-[11px] font-semibold px-2 py-0.5 rounded-md bg-emerald-500/15 text-emerald-300 border border-emerald-500/30';
+      } else {
+        statusBadge.textContent = 'Cảnh báo QC (<80%)';
+        statusBadge.className = 'text-[11px] font-semibold px-2 py-0.5 rounded-md bg-rose-500/15 text-rose-300 border border-rose-500/30';
+      }
+
+      if (typeof Chart === 'undefined') return;
+
+      // 1. Doughnut Chart
+      const donutData = total > 0 ? [pass, fail] : [0, 0, 1];
+      const donutColors = total > 0 ? ['#10b981', '#f43f5e'] : ['#10b981', '#f43f5e', '#1e293b'];
+      const donutLabels = total > 0 ? ['PASS', 'FAIL'] : ['PASS', 'FAIL', 'Trống'];
+      if (!chartYieldDonut) {
+        chartYieldDonut = new Chart(el('chartYieldDonut'), {
+          type: 'doughnut',
+          data: {
+            labels: donutLabels,
+            datasets: [{ data: donutData, backgroundColor: donutColors, borderWidth: 0, hoverOffset: 4 }]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            cutout: '72%',
+            plugins: { legend: { display: false }, tooltip: { enabled: true } }
+          }
+        });
+      } else {
+        chartYieldDonut.data.labels = donutLabels;
+        chartYieldDonut.data.datasets[0].data = donutData;
+        chartYieldDonut.data.datasets[0].backgroundColor = donutColors;
+        chartYieldDonut.update('none');
+      }
+
+      // 2. Stacked Bar Chart by IC (top 8)
+      const icMap = {};
+      historyList.forEach((item) => {
+        const key = String(item.ic || 'UNKNOWN').trim();
+        if (!icMap[key]) icMap[key] = { pass: 0, fail: 0 };
+        if (String(item.r).toUpperCase() === 'PASS') icMap[key].pass++;
+        else icMap[key].fail++;
+      });
+      const sortedIcs = Object.entries(icMap)
+        .sort((a, b) => (b[1].pass + b[1].fail) - (a[1].pass + a[1].fail))
+        .slice(0, 8);
+      el('qcTopIcCount').textContent = `${Object.keys(icMap).length} mã linh kiện`;
+
+      const barLabels = sortedIcs.map(([k]) => k);
+      const barPass = sortedIcs.map(([, v]) => v.pass);
+      const barFail = sortedIcs.map(([, v]) => v.fail);
+
+      if (!chartByIc) {
+        chartByIc = new Chart(el('chartByIc'), {
+          type: 'bar',
+          data: {
+            labels: barLabels,
+            datasets: [
+              { label: 'PASS', data: barPass, backgroundColor: '#10b981', borderRadius: 4, stack: 's0' },
+              { label: 'FAIL', data: barFail, backgroundColor: '#f43f5e', borderRadius: 4, stack: 's0' }
+            ]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: { legend: { labels: { color: '#cbd5e1', boxWidth: 10, font: { size: 11 } } } },
+            scales: {
+              x: { stacked: true, ticks: { color: '#94a3b8', font: { size: 11 } }, grid: { display: false } },
+              y: { stacked: true, beginAtZero: true, ticks: { color: '#94a3b8', stepSize: 1, font: { size: 11 } }, grid: { color: 'rgba(148,163,184,0.12)' } }
+            }
+          }
+        });
+      } else {
+        chartByIc.data.labels = barLabels;
+        chartByIc.data.datasets[0].data = barPass;
+        chartByIc.data.datasets[1].data = barFail;
+        chartByIc.update('none');
+      }
+
+      // 3. Cumulative Yield Trend
+      const chrono = [...historyList].reverse();
+      const trendLabels = [];
+      const trendYield = [];
+      const targetLine = [];
+      let cumPass = 0;
+      chrono.forEach((item, i) => {
+        if (String(item.r).toUpperCase() === 'PASS') cumPass++;
+        trendLabels.push(`#${i + 1}`);
+        trendYield.push(Math.round((cumPass / (i + 1)) * 100));
+        targetLine.push(80);
+      });
+
+      if (!chartYieldTrend) {
+        chartYieldTrend = new Chart(el('chartYieldTrend'), {
+          type: 'line',
+          data: {
+            labels: trendLabels,
+            datasets: [
+              {
+                label: 'Yield tích lũy (%)',
+                data: trendYield,
+                borderColor: '#38bdf8',
+                backgroundColor: 'rgba(56, 189, 248, 0.14)',
+                borderWidth: 2,
+                pointRadius: 3,
+                pointBackgroundColor: '#38bdf8',
+                fill: true,
+                tension: 0.25
+              },
+              {
+                label: 'Mục tiêu QC (80%)',
+                data: targetLine,
+                borderColor: 'rgba(251, 191, 36, 0.65)',
+                borderWidth: 1.5,
+                borderDash: [5, 5],
+                pointRadius: 0,
+                fill: false
+              }
+            ]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: { legend: { labels: { color: '#cbd5e1', boxWidth: 12, font: { size: 11 } } } },
+            scales: {
+              x: { ticks: { color: '#94a3b8', font: { size: 11 } }, grid: { display: false } },
+              y: { min: 0, max: 100, ticks: { color: '#94a3b8', callback: (v) => v + '%', font: { size: 11 } }, grid: { color: 'rgba(148,163,184,0.12)' } }
+            }
+          }
+        });
+      } else {
+        chartYieldTrend.data.labels = trendLabels;
+        chartYieldTrend.data.datasets[0].data = trendYield;
+        chartYieldTrend.data.datasets[1].data = targetLine;
+        chartYieldTrend.update('none');
+      }
+    }
+
+    function renderAll() {
+      const total = historyList.length;
+      const pass = historyList.filter((x) => String(x.r).toUpperCase() === 'PASS').length;
+      const fail = total - pass;
+      const rate = total > 0 ? Math.round((pass / total) * 100) : 0;
+
+      el('kpiTotal').textContent = String(total);
+      el('kpiPass').textContent = String(pass);
+      el('kpiFail').textContent = String(fail);
+      el('kpiRate').textContent = `${rate}%`;
+
+      if (total > 0) {
+        const latest = historyList[0];
+        const isPass = String(latest.r).toUpperCase() === 'PASS';
+        el('latestIc').textContent = latest.ic || 'UNKNOWN';
+        el('latestDetail').textContent = latest.d || '—';
+        el('latestTime').textContent = latest.t || '—';
+        el('latestBadge').textContent = isPass ? 'PASS' : 'FAIL';
+        el('latestBadge').className = isPass
+          ? 'px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-500/20 text-emerald-300 border border-emerald-500/40'
+          : 'px-2.5 py-0.5 rounded-full text-xs font-semibold bg-rose-500/20 text-rose-300 border border-rose-500/40';
+        if (!selectedItem || !historyList.includes(selectedItem)) {
+          selectedItem = latest;
+        }
+      } else {
+        selectedItem = null;
+        el('latestIc').textContent = '—';
+        el('latestDetail').textContent = 'Cắm IC vào đế ZIF rồi nhấn START trên HMI hoặc bấm đo từ xa bên dưới.';
+        el('latestTime').textContent = '—';
+        el('latestBadge').textContent = 'Chưa có dữ liệu';
+        el('latestBadge').className = 'px-2.5 py-0.5 rounded-full text-xs font-semibold bg-slate-800 text-slate-300';
+      }
+
+      renderVisualizer(selectedItem);
+      renderCharts();
+
+      const q = searchQuery.trim().toLowerCase();
+      const filtered = historyList.filter((item) => {
+        const res = String(item.r).toUpperCase();
+        if (activeFilter !== 'ALL' && res !== activeFilter) return false;
+        if (!q) return true;
+        return (
+          String(item.ic || '').toLowerCase().includes(q) ||
+          String(item.d || '').toLowerCase().includes(q) ||
+          String(item.t || '').toLowerCase().includes(q)
+        );
+      });
+
+      const tbody = el('historyBody');
+      if (filtered.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="6" class="py-10 text-center text-slate-400 text-sm">Không có bản ghi phù hợp.</td></tr>';
+        return;
+      }
+
+      tbody.innerHTML = filtered
+        .map((item, idx) => {
+          const origIdx = historyList.indexOf(item);
+          const isSelected = item === selectedItem;
+          const isPass = String(item.r).toUpperCase() === 'PASS';
+          const badge = isPass
+            ? '<span class="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">PASS</span>'
+            : '<span class="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-rose-500/15 text-rose-300 border border-rose-500/30">FAIL</span>';
+
+          const ds = getDatasheetInfo(item.ic, item.d);
+          const dsCell = ds
+            ? `<a href="${ds.url}" target="_blank" rel="noopener noreferrer" onclick="event.stopPropagation()" title="Mở Datasheet ${escapeHtml(ds.label)} (PDF)" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-rose-500/15 hover:bg-rose-500/30 border border-rose-500/35 text-[11px] font-semibold text-rose-300 transition">
+                <svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+                PDF
+              </a>`
+            : '<span class="text-xs text-slate-600">—</span>';
+
+          const rowBg = isSelected ? 'bg-sky-500/10 ring-1 ring-inset ring-sky-500/30' : 'hover:bg-slate-800/40';
+          return `
+            <tr data-orig-idx="${origIdx}" class="history-row cursor-pointer transition ${rowBg}">
+              <td class="py-3 px-4 text-slate-500 font-mono text-xs">${idx + 1}</td>
+              <td class="py-3 px-4 text-slate-300 font-mono text-xs whitespace-nowrap">${escapeHtml(item.t)}</td>
+              <td class="py-3 px-4 font-semibold text-white whitespace-nowrap">${escapeHtml(item.ic)}</td>
+              <td class="py-3 px-4 whitespace-nowrap">${badge}</td>
+              <td class="py-3 px-4 text-slate-300">${escapeHtml(item.d)}</td>
+              <td class="py-3 px-4 text-center whitespace-nowrap">${dsCell}</td>
+            </tr>`;
+        })
+        .join('');
+
+      tbody.querySelectorAll('.history-row').forEach((row) => {
+        row.addEventListener('click', () => {
+          const i = parseInt(row.dataset.origIdx, 10);
+          if (!Number.isNaN(i) && historyList[i]) {
+            selectedItem = historyList[i];
+            renderAll();
+          }
+        });
+      });
+    }
+
+    function openDashboard(demo, hostLabel) {
+      isDemoMode = demo;
+      el('loginView').classList.add('hidden');
+      el('dashboardView').classList.remove('hidden');
+      el('subBrokerInfo').textContent = hostLabel;
+      clearRemotePending('Sẵn sàng nhận lệnh');
+      updateZifHint();
+      if (demo) {
+        el('badgeMode').textContent = 'DEMO MODE';
+        el('badgeMode').className = 'text-[11px] font-semibold px-2 py-0.5 rounded-full bg-amber-500/15 text-amber-300 border border-amber-500/30';
+        el('btnDemoAdd').classList.remove('hidden');
+        setBoardStatus(true, 'DA VU TRU (Demo)', '192.168.1.25');
+        historyList = [...DEMO_SAMPLES];
+        selectedItem = historyList[0] || null;
+      } else {
+        el('badgeMode').textContent = 'LIVE MQTT';
+        el('badgeMode').className = 'text-[11px] font-semibold px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/30';
+        el('btnDemoAdd').classList.add('hidden');
+      }
+      renderAll();
+    }
+
+    function connectMqtt(host, port, user, pass) {
+      if (typeof mqtt === 'undefined') {
+        el('loginError').textContent = 'Không tải được thư viện MQTT.js. Hãy kiểm tra kết nối Internet.';
+        el('loginError').classList.remove('hidden');
+        return;
+      }
+
+      el('loginError').classList.add('hidden');
+      el('btnConnect').disabled = true;
+      el('btnConnect').textContent = 'Đang kết nối...';
+
+      const url = `wss://${host}:${port}/mqtt`;
+      const clientId = 'ATE-WEB-' + Math.random().toString(16).slice(2, 10);
+
+      try {
+        if (mqttClient) mqttClient.end(true);
+        mqttClient = mqtt.connect(url, {
+          clientId,
+          username: user,
+          password: pass,
+          clean: true,
+          connectTimeout: 8000,
+          reconnectPeriod: 4000
+        });
+
+        let connectedOnce = false;
+
+        mqttClient.on('connect', () => {
+          connectedOnce = true;
+          saveCredentials(host, port, user, pass);
+          el('btnConnect').disabled = false;
+          el('btnConnect').textContent = 'Kết nối EMQX Cloud';
+          openDashboard(false, `${host}:${port}`);
+          showToast('Đã kết nối EMQX Cloud thành công!', 'success');
+
+          mqttClient.subscribe([TOPICS.status, TOPICS.log, TOPICS.history], (err) => {
+            if (err) showToast('Lỗi subscribe topic: ' + err.message, 'error');
+          });
+        });
+
+        mqttClient.on('message', (topic, payload) => {
+          const text = payload.toString();
+          try {
+            if (topic === TOPICS.status) {
+              const st = JSON.parse(text);
+              setBoardStatus(Boolean(st.online), st.ssid || '—', st.ip || '—');
+            } else if (topic === TOPICS.history) {
+              const arr = JSON.parse(text);
+              if (Array.isArray(arr)) {
+                historyList = arr;
+                selectedItem = historyList[0] || null;
+                renderAll();
+              }
+            } else if (topic === TOPICS.log) {
+              const item = JSON.parse(text);
+              if (item && item.ic) {
+                const dup = historyList.length > 0 &&
+                  historyList[0].t === item.t &&
+                  historyList[0].ic === item.ic &&
+                  historyList[0].d === item.d;
+                if (!dup) {
+                  historyList.unshift(item);
+                  if (historyList.length > 50) historyList.pop();
+                  selectedItem = item;
+                  renderAll();
+                  clearRemotePending(`Nhận kết quả: ${item.ic} (${item.r})`);
+                  showToast(`Kết quả mới: ${item.ic} — ${item.r}`, item.r === 'PASS' ? 'success' : 'error');
+                }
+              }
+            }
+          } catch (_) {}
+        });
+
+        mqttClient.on('error', (err) => {
+          if (!connectedOnce) {
+            el('btnConnect').disabled = false;
+            el('btnConnect').textContent = 'Kết nối EMQX Cloud';
+            el('loginError').textContent = 'Kết nối thất bại: ' + (err.message || 'Sai mật khẩu hoặc bị chặn mạng');
+            el('loginError').classList.remove('hidden');
+            mqttClient.end(true);
+          }
+        });
+      } catch (e) {
+        el('btnConnect').disabled = false;
+        el('btnConnect').textContent = 'Kết nối EMQX Cloud';
+        el('loginError').textContent = 'Lỗi khởi tạo kết nối: ' + e.message;
+        el('loginError').classList.remove('hidden');
+      }
+    }
+
+    // Event Listeners
+    el('connectForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      connectMqtt(
+        el('inpHost').value.trim(),
+        el('inpPort').value.trim(),
+        el('inpUser').value.trim(),
+        el('inpPass').value
+      );
+    });
+
+    el('btnDemoMode').addEventListener('click', () => {
+      openDashboard(true, 'Chế độ xem thử dữ liệu mẫu');
+      showToast('Đang chạy chế độ Demo — Bấm từng dòng để xem 2D & Biểu đồ!', 'info');
+    });
+
+    el('btnDisconnect').addEventListener('click', () => {
+      clearRemotePending('Sẵn sàng nhận lệnh');
+      if (mqttClient) {
+        mqttClient.end(true);
+        mqttClient = null;
+      }
+      historyList = [];
+      selectedItem = null;
+      el('dashboardView').classList.add('hidden');
+      el('loginView').classList.remove('hidden');
+    });
+
+    el('selRemoteIc').addEventListener('change', updateZifHint);
+
+    el('btnRemoteStart').addEventListener('click', () => {
+      triggerRemoteTest(el('selRemoteIc').value);
+    });
+
+    document.querySelectorAll('.quick-test-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        triggerRemoteTest(btn.dataset.quick);
+      });
+    });
+
+    el('inpSearch').addEventListener('input', (e) => {
+      searchQuery = e.target.value;
+      renderAll();
+    });
+
+    document.querySelectorAll('.filter-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        activeFilter = btn.dataset.filter;
+        document.querySelectorAll('.filter-btn').forEach((b) => {
+          b.className = b.dataset.filter === activeFilter
+            ? 'filter-btn px-3 py-1 rounded-lg text-xs font-semibold bg-slate-800 text-white'
+            : 'filter-btn px-3 py-1 rounded-lg text-xs font-medium text-slate-400 hover:text-white';
+        });
+        renderAll();
+      });
+    });
+
+    el('btnDemoAdd').addEventListener('click', () => {
+      const pool = [
+        { ic: 'UC2845',     r: 'PASS', d: 'UVLO=8.36V PWM OK | VREF/ISNS/VFB OK | V_DUT = 9.6V' },
+        { ic: '74HC139',    r: 'PASS', d: 'ALL GATES OK | V_DUT = 3.30V' },
+        { ic: 'PC817',      r: 'PASS', d: 'ton=14us toff=38us | OPTO COUPLING OK | PC817 PASS' },
+        { ic: 'P-MOSFET',   r: 'FAIL', d: 'SHORTED D-S | BAD MOSFET | PLUG ZIF 2-3-4' },
+        { ic: 'AUTO ZENER', r: 'PASS', d: 'Vz=9.12V Iz=3.2mA | AUTO ZENER OK | 1.8V - 12.2V' },
+        { ic: 'NE555',      r: 'PASS', d: 'VOH=3.34V VOL=0.01V | TRIG/THRES/RST OK | V_DUT = 4.55V' }
+      ];
+      const pick = pool[Math.floor(Math.random() * pool.length)];
+      const now = new Date();
+      const pad = (n) => String(n).padStart(2, '0');
+      const ts = `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())} ${pad(now.getHours())}:${pad(now.getMinutes())}:${pad(now.getSeconds())}`;
+      const newItem = { t: ts, ...pick };
+      historyList.unshift(newItem);
+      selectedItem = newItem;
+      renderAll();
+      showToast(`Kết quả mới: ${pick.ic} — ${pick.r}`, pick.r === 'PASS' ? 'success' : 'error');
+    });
+
+    el('btnExportCsv').addEventListener('click', () => {
+      if (historyList.length === 0) {
+        showToast('Chưa có dữ liệu để xuất CSV', 'info');
+        return;
+      }
+      const batchId = (el('inpBatchId').value || 'LOT-DEFAULT').trim();
+      const header = ['STT', 'Ma Lo (Batch)', 'Thoi gian', 'IC / Linh kien', 'Ket qua', 'Chi tiet', 'Datasheet PDF'];
+      const rows = historyList.map((item, i) => {
+        const ds = getDatasheetInfo(item.ic, item.d);
+        return [
+          i + 1,
+          `"${batchId.replace(/"/g, '""')}"`,
+          `"${String(item.t || '').replace(/"/g, '""')}"`,
+          `"${String(item.ic || '').replace(/"/g, '""')}"`,
+          `"${String(item.r || '').replace(/"/g, '""')}"`,
+          `"${String(item.d || '').replace(/"/g, '""')}"`,
+          `"${ds ? ds.url : ''}"`
+        ].join(',');
+      });
+      const csv = '\uFEFF' + [header.join(','), ...rows].join('\n');
+      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = `ATE_QC_${batchId.replace(/[^a-zA-Z0-9_-]/g, '_')}_${new Date().toISOString().slice(0, 10)}.csv`;
+      a.click();
+      URL.revokeObjectURL(a.href);
+      showToast('Đã tải xuống file CSV kèm link Datasheet', 'success');
+    });
+
+    el('btnClearHistory').addEventListener('click', () => {
+      el('clearModal').classList.remove('hidden');
+      el('clearModal').classList.add('flex');
+    });
+
+    el('btnCancelClear').addEventListener('click', () => {
+      el('clearModal').classList.add('hidden');
+      el('clearModal').classList.remove('flex');
+    });
+
+    el('btnConfirmClear').addEventListener('click', () => {
+      el('clearModal').classList.add('hidden');
+      el('clearModal').classList.remove('flex');
+      if (isDemoMode) {
+        historyList = [];
+        selectedItem = null;
+        renderAll();
+        showToast('Đã xóa lịch sử mẫu', 'success');
+      } else if (mqttClient && mqttClient.connected) {
+        mqttClient.publish(TOPICS.cmd, 'CLEAR');
+        historyList = [];
+        selectedItem = null;
+        renderAll();
+        showToast('Đã gửi lệnh xóa lịch sử xuống ESP32', 'success');
+      } else {
+        showToast('Chưa kết nối MQTT', 'error');
+      }
+    });
+
+    loadSavedCredentials();
+    updateZifHint();
+  </script>
+</body>
+</html>
